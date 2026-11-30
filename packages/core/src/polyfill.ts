@@ -30,6 +30,9 @@ let installedRegistry: ToolRegistry | null = null;
 let journeyRegistry: JourneyRegistry | null = null;
 let usedW3cPolyfill = false;
 let w3cPolyfillInstalled = false;
+let origW3cRegisterTool:
+  | ((tool: never, options?: RegisterToolOptions) => Promise<void>)
+  | null = null;
 const stabilityPromises = new Set<Promise<unknown>>();
 const continuationManager: ContinuationManager = experimental_createContinuationManager();
 
@@ -303,13 +306,19 @@ export function installPolyfill(): boolean {
         }
         // Mirror registerTool metadata into installedRegistry so synchronous
         // navigator.modelContextTesting.listTools() and listBridgeToolSummaries()
-        // stay in sync with @w3c/webmcp-polyfill.
-        const origRegisterTool = mc.registerTool.bind(mc);
+        // stay in sync with @w3c/webmcp-polyfill (without double-wrapping on reinstall).
+        if (!origW3cRegisterTool) {
+          origW3cRegisterTool = mc.registerTool.bind(mc) as (
+            tool: never,
+            options?: RegisterToolOptions,
+          ) => Promise<void>;
+        }
+        const origRegister = origW3cRegisterTool;
         const registry = installedRegistry;
         Object.defineProperty(mc, "registerTool", {
           configurable: true,
           value: async (tool: ToolDescriptor, options?: RegisterToolOptions) => {
-            await origRegisterTool(tool as never, options);
+            await origRegister(tool as never, options);
             await registry.register(tool, options).catch(() => {});
           },
         });

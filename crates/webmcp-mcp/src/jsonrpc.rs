@@ -157,10 +157,10 @@ pub async fn handle_jsonrpc_request(
                     "Missing required param 'name'",
                 ));
             };
-            let args = params
-                .get("arguments")
-                .cloned()
-                .unwrap_or_else(|| json!({}));
+            let args = match params.get("arguments") {
+                Some(v) if !v.is_null() => v.clone(),
+                _ => json!({}),
+            };
 
             match hub.execute_tool(name.to_string(), args).await {
                 Ok(result) => JsonRpcResponse::ok(id, normalize_tool_result(result)),
