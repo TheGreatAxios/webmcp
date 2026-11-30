@@ -49,12 +49,12 @@ async function writeJson(path: string, data: Record<string, unknown>) {
   await Bun.write(path, JSON.stringify(data, null, 2) + "\n");
 }
 
-function rewriteDeps(data: Record<string, unknown>, from: string, to: string) {
+function rewriteWorkspaceDeps(data: Record<string, unknown>, from: string, to: string) {
   for (const section of ["dependencies", "devDependencies", "peerDependencies"]) {
     const deps = data[section] as Record<string, string> | undefined;
     if (!deps) continue;
     for (const [k, v] of Object.entries(deps)) {
-      if (v === from) deps[k] = to;
+      if (k.startsWith(`${SCOPE}/webmcp`) && v === from) deps[k] = to;
     }
   }
 }
@@ -96,11 +96,13 @@ await run("bun run rust:test");
 await run("bun run rust:clippy");
 
 // 3. Bump + rewrite workspace:* ----------------------------------------------
+const originalVersions = new Map<string, string>();
 for (const dir of PUBLISH_ORDER) {
   const path = pkgPath(dir);
   const data = await readJson(path);
+  originalVersions.set(dir, String(data["version"] ?? ""));
   data["version"] = version;
-  rewriteDeps(data, "workspace:*", version);
+  rewriteWorkspaceDeps(data, "workspace:*", version);
   await writeJson(path, data);
 }
 
@@ -125,16 +127,20 @@ for (const dir of PUBLISH_ORDER) {
   }
 }
 
-// 5. Always restore workspace:* (keep bumped versions) -------------------------
+// 5. Always restore workspace:* (and revert versions on partial failure so rerun is clean)
 for (const dir of PUBLISH_ORDER) {
   const path = pkgPath(dir);
   const data = await readJson(path);
-  rewriteDeps(data, version, "workspace:*");
+  rewriteWorkspaceDeps(data, version, "workspace:*");
+  if (failed) {
+    data["version"] = originalVersions.get(dir) ?? current;
+  }
   await writeJson(path, data);
 }
 if (failed) process.exit(1);
 
-// 6. Commit + tag --------------------------------------------------------------
+// 6. Refresh bun.lock + commit + tag ------------------------------------------
+await run("bun install --lockfile-only");
 const pkgFiles = PUBLISH_ORDER.map(pkgPath).join(" ");
 await run(`git add ${pkgFiles} bun.lock`);
 await run(`git commit -m "chore(release): v${version}"`);

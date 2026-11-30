@@ -1,6 +1,6 @@
 /**
  * W3C WebMCP Section 6.3.4 two-sided cross-origin tool visibility policy.
- * Mirrors `crates/webmcp-policy/src/origin.rs`.
+ * Mirrors `crates/webmcp-protocol/src/origin.rs`.
  */
 
 export function isToolVisibleToCaller(

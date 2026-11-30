@@ -21,7 +21,7 @@ import type {
   WebMCPPolyfillMarker,
 } from "./types";
 import { createToolRegistry, type ToolRegistry } from "./registry";
-import { parseToolArgsJson } from "./validation";
+import { parseToolArgsJson, validateExecuteInput } from "./validation";
 
 const POLYFILL_MARKER = "__isWebMCPPolyfill" as const;
 
@@ -165,6 +165,8 @@ function createFallbackModelContext(registry: ToolRegistry): EventTarget & WebMC
         throw options.signal.reason ?? new DOMException("Tool execution was aborted", "AbortError");
       }
 
+      const validatedInput = validateExecuteInput(inputObject);
+
       const controller = new AbortController();
       const onCallerAbort = () => {
         controller.abort(options?.signal?.reason);
@@ -175,7 +177,7 @@ function createFallbackModelContext(registry: ToolRegistry): EventTarget & WebMC
       const invocationHandle = continuationManager.createInvocation(controller.signal);
       try {
         const execPromise = Promise.resolve(
-          reg.descriptor.execute(inputObject as Record<string, unknown>, {
+          reg.descriptor.execute(validatedInput, {
             signal: controller.signal,
             invocation: invocationHandle.invocation,
           }),
