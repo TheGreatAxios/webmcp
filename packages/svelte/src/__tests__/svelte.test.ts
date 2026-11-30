@@ -3,6 +3,8 @@ import { get } from "svelte/store";
 import { awaitToolsStable } from "@thegreataxios/webmcp-core";
 import {
   createWebMCPProvider,
+  experimental_createWebMCPConfirm,
+  experimental_useWebMCPGuardedTool,
   experimental_useWebMCPJourney,
   experimental_useWebMCPSync,
   useWaitForToolsUntil,
@@ -103,5 +105,51 @@ describe("@thegreataxios/webmcp-svelte", () => {
     );
     await awaitToolsStable();
     expect(done).toBe(true);
+  });
+
+  test("experimental_createWebMCPConfirm and guarded tool enforce HITL approval and fail closed", async () => {
+    activeProvider = createWebMCPProvider({ name: "svelte-confirm" });
+    const confirm = experimental_createWebMCPConfirm();
+    let executed = 0;
+
+    const guarded = experimental_useWebMCPGuardedTool({
+      name: "delete_item",
+      description: "Deletes an item",
+      confirmQueue: confirm.queue,
+      handler: async ({ id }) => {
+        executed++;
+        return { deleted: id };
+      },
+    });
+    const unprovided = experimental_useWebMCPGuardedTool({
+      name: "no_queue",
+      description: "Fails closed",
+      handler: async () => ({ ok: true }),
+    });
+
+    const tools = await document.modelContext!.getTools();
+    const delTool = tools.find((t) => t.name === "delete_item")!;
+    const failTool = tools.find((t) => t.name === "no_queue")!;
+
+    // Fail closed without confirm queue
+    const failRaw = await document.modelContext!.executeTool(failTool, {});
+    expect(JSON.parse(failRaw)).toMatchObject({ isError: true });
+
+    // Approve flow
+    const pendingCall = document.modelContext!.executeTool(delTool, { id: "7" });
+    const prompt = get(confirm.pending);
+    expect(prompt?.tool).toBe("delete_item");
+    prompt!.approve();
+    expect(JSON.parse(await pendingCall)).toEqual({ deleted: "7" });
+    expect(executed).toBe(1);
+
+    // Dispose auto-declines pending call
+    const declinedCall = document.modelContext!.executeTool(delTool, { id: "8" });
+    confirm.dispose();
+    expect(JSON.parse(await declinedCall)).toMatchObject({ isError: true });
+    expect(executed).toBe(1);
+
+    guarded.dispose();
+    unprovided.dispose();
   });
 });

@@ -14,10 +14,13 @@ import {
 import {
   cleanupPolyfill,
   createPageBridgeClient,
+  experimental_createConfirmQueue,
   experimental_createJourneyRegistry,
   installPolyfill,
   isNativeModelContext,
   setJourneyRegistry,
+  type ConfirmPrompt,
+  type ConfirmQueue,
   type JourneyRegistry,
   type JsonSchema,
   type PageBridgeStatus,
@@ -36,6 +39,9 @@ export interface WebMCPVueContext {
 }
 
 export const WEBMCP_INJECTION_KEY: InjectionKey<WebMCPVueContext> = Symbol("webmcp-vue-context");
+export const WEBMCP_CONFIRM_INJECTION_KEY: InjectionKey<ConfirmQueue> = Symbol(
+  "webmcp-vue-confirm",
+);
 
 export interface ProvideWebMCPOptions {
   name: string;
@@ -290,4 +296,73 @@ export function experimental_useWebMCPBridge(options: {
     status: readonly(statusRef),
     disconnect,
   };
+}
+
+/**
+ * Create a HITL confirmation queue for Vue components and expose the active prompt as a readonly Ref.
+ */
+export function experimental_provideWebMCPConfirm(): {
+  pending: Readonly<Ref<ConfirmPrompt | null>>;
+  queue: ConfirmQueue;
+  dispose: () => void;
+} {
+  const queue = experimental_createConfirmQueue();
+  const pendingRef = ref<ConfirmPrompt | null>(queue.getPending());
+  const unsub = queue.subscribe((next) => {
+    pendingRef.value = next;
+  });
+
+  const dispose = () => {
+    unsub();
+    queue.dispose();
+  };
+
+  if (getCurrentInstance()) {
+    provide(WEBMCP_CONFIRM_INJECTION_KEY, queue);
+  }
+  registerScopeCleanup(dispose);
+
+  return {
+    pending: readonly(pendingRef) as Readonly<Ref<ConfirmPrompt | null>>,
+    queue,
+    dispose,
+  };
+}
+
+export interface VueGuardedToolOptions extends VueToolOptions {
+  requiresConfirm?: boolean;
+  confirmQueue?: ConfirmQueue;
+}
+
+/**
+ * Register a WebMCP tool guarded by a HITL confirmation queue (fails closed if none is provided).
+ */
+export function experimental_useWebMCPGuardedTool(
+  options: VueGuardedToolOptions,
+): { dispose: () => void } {
+  const requiresConfirm = options.requiresConfirm ?? true;
+  const injected = getCurrentInstance() ? inject(WEBMCP_CONFIRM_INJECTION_KEY, undefined) : undefined;
+  const queue = options.confirmQueue ?? injected;
+
+  return useWebMCPTool({
+    ...options,
+    handler: async (args, cbOptions) => {
+      if (requiresConfirm && !queue) {
+        return {
+          content: [{ type: "text", text: "Confirmation provider unavailable" }],
+          isError: true,
+        };
+      }
+      if (requiresConfirm && queue) {
+        const approved = await queue.request(options.name, args, cbOptions?.signal);
+        if (!approved) {
+          return {
+            content: [{ type: "text", text: "User declined" }],
+            isError: true,
+          };
+        }
+      }
+      return await options.handler(args, cbOptions);
+    },
+  });
 }

@@ -2,6 +2,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { effectScope } from "vue";
 import { awaitToolsStable } from "@thegreataxios/webmcp-core";
 import {
+  experimental_provideWebMCPConfirm,
+  experimental_useWebMCPGuardedTool,
   experimental_useWebMCPJourney,
   experimental_useWebMCPSync,
   provideWebMCP,
@@ -108,5 +110,39 @@ describe("@thegreataxios/webmcp-vue", () => {
 
     await awaitToolsStable();
     expect(settled).toBe(true);
+  });
+
+  test("experimental_provideWebMCPConfirm and guarded tool enforce HITL and auto-decline on scope stop", async () => {
+    activeScope = effectScope();
+    let confirm!: ReturnType<typeof experimental_provideWebMCPConfirm>;
+    let executed = 0;
+
+    activeScope.run(() => {
+      provideWebMCP({ name: "vue-confirm" });
+      confirm = experimental_provideWebMCPConfirm();
+      experimental_useWebMCPGuardedTool({
+        name: "wire_transfer",
+        description: "Transfers funds",
+        confirmQueue: confirm.queue,
+        handler: async ({ amount }) => {
+          executed++;
+          return { transferred: amount };
+        },
+      });
+    });
+
+    const [tool] = await document.modelContext!.getTools();
+    const first = document.modelContext!.executeTool(tool, { amount: 50 });
+    expect(confirm.pending.value?.tool).toBe("wire_transfer");
+    confirm.pending.value!.approve();
+    expect(JSON.parse(await first)).toEqual({ transferred: 50 });
+    expect(executed).toBe(1);
+
+    // Scope stop auto-declines in-flight confirmation
+    const second = document.modelContext!.executeTool(tool, { amount: 99 });
+    activeScope.stop();
+    activeScope = null;
+    expect(JSON.parse(await second)).toMatchObject({ isError: true });
+    expect(executed).toBe(1);
   });
 });
