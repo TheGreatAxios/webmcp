@@ -5,6 +5,8 @@ React 18+ bindings for the [W3C WebMCP](https://github.com/webmachinelearning/we
 ## Install
 
 ```bash
+npm install @thegreataxios/webmcp-react @thegreataxios/webmcp-core
+# or
 bun add @thegreataxios/webmcp-react @thegreataxios/webmcp-core
 ```
 
@@ -53,14 +55,14 @@ export function App() {
 
 ## Experimental Exports
 
-React JSX requires uppercase component identifiers, so alias `experimental_*` components when importing:
+PascalCase JSX aliases (`ExperimentalWebMCPBridgeProvider`, `ExperimentalWebMCPConfirmProvider`, `ExperimentalWebMCPGuardedTool`, `ExperimentalWebMCPJourney`) are exported alongside the `experimental_*` names:
 
 ```tsx
 import {
-  experimental_WebMCPBridgeProvider as BridgeProvider,
-  experimental_WebMCPConfirmProvider as ConfirmProvider,
-  experimental_WebMCPGuardedTool as GuardedTool,
-  experimental_WebMCPJourney as Journey,
+  ExperimentalWebMCPBridgeProvider,
+  ExperimentalWebMCPConfirmProvider,
+  ExperimentalWebMCPGuardedTool,
+  ExperimentalWebMCPJourney,
   experimental_useWebMCPSync,
 } from "@thegreataxios/webmcp-react";
 ```

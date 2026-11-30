@@ -7,6 +7,8 @@ Wraps [`@w3c/webmcp-polyfill`](https://github.com/w3c-oss/webmcp-polyfill) in se
 ## Install
 
 ```bash
+npm install @thegreataxios/webmcp-core
+# or
 bun add @thegreataxios/webmcp-core
 ```
 
@@ -79,6 +81,10 @@ Supports `sync_tools`, `execute_tool`, and `cancel_tool` (aborting in-flight too
 |---|---|
 | `experimental_createJourneyRegistry` | Phase-scoped tool exposure |
 | `setJourneyRegistry` / `getJourneyRegistry` | Wire journeys into tool discovery & bridge sync |
+| `experimental_createConfirmQueue` / `experimental_wrapGuardedHandler` | Framework-agnostic FIFO HITL confirmation queue & fail-closed tool guard |
+| `experimental_createSyncStateController` | Serialized async state-sync controller shared across framework adapters |
+| `experimental_enableDeclarativeForms` | Declarative HTML `<form toolname tooldescription toolautosubmit>` auto-registration |
+| `experimental_createContinuationManager` | RFC 9562 v4 UUID cross-navigation continuation tokens (`requestToken` / `resumeTool`) |
 
 ## License
 

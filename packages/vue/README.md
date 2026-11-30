@@ -5,6 +5,8 @@ Vue 3 Composition API bindings and plugin for the [W3C WebMCP](https://github.co
 ## Install
 
 ```bash
+npm install @thegreataxios/webmcp-vue @thegreataxios/webmcp-core
+# or
 bun add @thegreataxios/webmcp-vue @thegreataxios/webmcp-core
 ```
 
@@ -44,6 +46,7 @@ useWebMCPTool({
 - `useWaitForToolsUntil(promise)`
 - `experimental_useWebMCPSync({ initial, tools })` — returns a readonly Vue `Ref<T>`
 - `experimental_useWebMCPJourney({ name, tools, active })`
+- `experimental_provideWebMCPConfirm()` / `experimental_useWebMCPConfirm()` / `experimental_useWebMCPGuardedTool(options)` — HITL confirmation queue & guarded tool registration
 - `experimental_useWebMCPBridge({ url, token })`
 
 ## License

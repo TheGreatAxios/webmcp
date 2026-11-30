@@ -5,6 +5,8 @@ Svelte 4 / 5 bindings for the [W3C WebMCP](https://github.com/webmachinelearning
 ## Install
 
 ```bash
+npm install @thegreataxios/webmcp-svelte @thegreataxios/webmcp-core
+# or
 bun add @thegreataxios/webmcp-svelte @thegreataxios/webmcp-core
 ```
 
@@ -43,6 +45,7 @@ bun add @thegreataxios/webmcp-svelte @thegreataxios/webmcp-core
 - `useWaitForToolsUntil(promise)`
 - `experimental_useWebMCPSync({ initial, tools })` — returns a Svelte `Readable<T>` store
 - `experimental_useWebMCPJourney({ name, tools, active })`
+- `experimental_createConfirmProvider()` / `experimental_useWebMCPConfirm()` / `experimental_useWebMCPGuardedTool(options)` — HITL confirmation queue & guarded tool registration
 - `experimental_useWebMCPBridge({ url, token })`
 
 ## License

@@ -1,6 +1,12 @@
 # @thegreataxios/webmcp
 
-Umbrella package for the **webmcp** family. Re-exports core and framework/bridge subpaths:
+Umbrella package for the **webmcp** TypeScript/JavaScript ecosystem. Re-exports core and framework/bridge subpaths:
+
+```bash
+npm install @thegreataxios/webmcp
+# or
+bun add @thegreataxios/webmcp
+```
 
 | Import | Package |
 |---|---|

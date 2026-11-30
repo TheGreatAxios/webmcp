@@ -5,6 +5,8 @@ Framework-agnostic Web Components for the [W3C WebMCP](https://github.com/webmac
 ## Install
 
 ```bash
+npm install @thegreataxios/webmcp-elements @thegreataxios/webmcp-core
+# or
 bun add @thegreataxios/webmcp-elements @thegreataxios/webmcp-core
 ```
 
