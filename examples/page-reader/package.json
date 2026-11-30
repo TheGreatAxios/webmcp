@@ -1,0 +1,21 @@
+{
+  "name": "@thegreataxios/webmcp-example-page-reader",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 43120 --strictPort",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --port 43120 --strictPort",
+    "typecheck": "tsc -b --pretty false",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@thegreataxios/webmcp-core": "workspace:*",
+    "@thegreataxios/webmcp-elements": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^6.3.5"
+  }
+}
