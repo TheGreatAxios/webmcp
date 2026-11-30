@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@thegreataxios/webmcp-core": "workspace:*",
+    "@thegreataxios/webmcp-elements": "workspace:*",
     "@thegreataxios/webmcp-examples-theme": "workspace:*"
   },
   "devDependencies": {

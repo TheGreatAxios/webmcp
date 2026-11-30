@@ -42,13 +42,6 @@ export { isToolVisibleToCaller } from "./origin-policy";
 
 export { createPageBridgeClient, type PageBridgeClientOptions, type PageBridgeStatus } from "./bridge/page-client";
 
-export {
-  registerWebMCPElements,
-  WEBMCP_TAGS,
-  WebMCPJourneyElement,
-  WebMCPProviderElement,
-} from "./elements";
-
 export { experimental_createJourneyRegistry } from "./experimental/journey";
 export {
   experimental_createContinuationManager,

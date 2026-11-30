@@ -15,7 +15,6 @@ import {
   experimental_createJourneyRegistry,
   installPolyfill,
   isNativeModelContext,
-  registerWebMCPElements,
   setJourneyRegistry,
   type CallToolResult,
   type JsonSchema,
@@ -50,7 +49,6 @@ export function WebMCPProvider({ name, version, children }: WebMCPProviderProps)
   const [available, setAvailable] = useState(false);
 
   useLayoutEffect(() => {
-    registerWebMCPElements();
     // Registry first: createModelContext subscribes to it at install time,
     // so journey switches also emit toolchange (the bridge syncs on it).
     setJourneyRegistry(journeyRegistry);
