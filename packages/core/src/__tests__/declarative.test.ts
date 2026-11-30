@@ -96,4 +96,38 @@ describe("experimental declarative HTML forms", () => {
     controller.disconnect();
     expect(await document.modelContext!.getTools()).toHaveLength(0);
   });
+
+  test("manual submit mode waits for user submit and respects AbortSignal cancellation", async () => {
+    happyWin.document.body.innerHTML = `
+      <form toolname="confirm_order" tooldescription="Confirm order manually">
+        <input type="text" name="note" />
+        <button type="submit">Confirm</button>
+      </form>
+    `;
+    const form = happyWin.document.querySelector("form") as unknown as HTMLFormElement;
+    const controller = experimental_enableDeclarativeForms({
+      root: happyWin.document as unknown as ParentNode,
+      doc: document,
+    });
+
+    const [tool] = await document.modelContext!.getTools();
+    const abortController = new AbortController();
+    const pending = document.modelContext!.executeTool(
+      tool,
+      { note: "leave at door" },
+      { signal: abortController.signal },
+    );
+
+    // Field populated while waiting for user submit
+    expect((form.querySelector('input[name="note"]') as HTMLInputElement).value).toBe(
+      "leave at door",
+    );
+    expect(form.classList.contains("tool-form-active")).toBe(true);
+
+    abortController.abort();
+    await expect(pending).rejects.toThrow();
+    expect(form.classList.contains("tool-form-active")).toBe(false);
+
+    controller.disconnect();
+  });
 });

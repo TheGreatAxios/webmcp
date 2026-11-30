@@ -123,3 +123,43 @@ export function experimental_createConfirmQueue(): ConfirmQueue {
     },
   };
 }
+
+/**
+ * Wrap a tool handler with fail-closed HITL confirmation semantics.
+ * Shared across React, Svelte, and Vue adapters so all frameworks enforce identical guarantees.
+ */
+export function experimental_wrapGuardedHandler(options: {
+  name: string;
+  requiresConfirm?: boolean;
+  queue: ConfirmQueue | undefined;
+  handler: (
+    args: Record<string, unknown>,
+    cbOptions?: import("../types").ToolExecuteCallbackOptions,
+  ) => unknown | Promise<unknown>;
+}): (
+  args: Record<string, unknown>,
+  cbOptions?: import("../types").ToolExecuteCallbackOptions,
+) => Promise<unknown> {
+  const requiresConfirm = options.requiresConfirm ?? true;
+  return async (args, cbOptions) => {
+    if (requiresConfirm && !options.queue) {
+      return {
+        content: [{ type: "text", text: "Confirmation provider unavailable" }],
+        isError: true,
+      };
+    }
+    if (requiresConfirm && options.queue) {
+      const approved = await options.queue.request(options.name, args, cbOptions?.signal);
+      if (cbOptions?.signal?.aborted) {
+        throw cbOptions.signal.reason ?? new DOMException("Aborted", "AbortError");
+      }
+      if (!approved) {
+        return {
+          content: [{ type: "text", text: "User declined" }],
+          isError: true,
+        };
+      }
+    }
+    return await options.handler(args, cbOptions);
+  };
+}

@@ -4,6 +4,7 @@
 ///
 /// When `allowed` is empty, only `http(s)://localhost[:port]` and `http(s)://127.0.0.1[:port]`
 /// (and `[::1]`) are permitted. A missing `Origin` header (non-browser local client) is allowed.
+#[must_use]
 pub fn is_origin_allowed(origin: Option<&str>, allowed: &[String]) -> bool {
     let Some(origin) = origin else {
         return true;
@@ -56,6 +57,7 @@ fn is_localhost_origin(origin: &str) -> bool {
 /// - Cross-origin tools require BOTH:
 ///   1. The registering tool opted in via `exposed_to` containing `caller_origin` or `"*"`.
 ///   2. The caller opted in via `from_origins` containing `tool_origin` or `"*"`.
+#[must_use]
 pub fn is_tool_visible_to_caller(
     caller_origin: &str,
     tool_origin: &str,

@@ -23,6 +23,7 @@ pub struct JourneyState {
 }
 
 impl JourneyState {
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
@@ -46,6 +47,7 @@ impl JourneyState {
         }
     }
 
+    #[must_use]
     pub fn is_tool_exposed(&self, tool_name: &str) -> bool {
         if self.active.is_empty() {
             return true;
@@ -57,6 +59,7 @@ impl JourneyState {
         })
     }
 
+    #[must_use]
     pub fn filter_tools<'a>(&self, tools: &'a [BridgeToolSummary]) -> Vec<&'a BridgeToolSummary> {
         tools
             .iter()

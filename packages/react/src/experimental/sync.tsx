@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -7,12 +8,19 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import type { CallToolResult, JsonSchema, ToolAnnotations } from "@thegreataxios/webmcp-core";
+import {
+  experimental_createSyncStateController,
+  type CallToolResult,
+  type JsonSchema,
+  type ToolAnnotations,
+  type ToolExecuteCallbackOptions,
+} from "@thegreataxios/webmcp-core";
 import { WebMCPTool } from "../provider";
 
 type WebMCPSyncReducer<T> = (
   state: T,
   args: Record<string, unknown>,
+  options?: ToolExecuteCallbackOptions,
 ) => T | Promise<T>;
 
 export type WebMCPSyncTool<T> =
@@ -44,22 +52,25 @@ export interface WebMCPSyncResult<T> {
 
 /** experimental — agent tool calls update React state automatically */
 export function experimental_useWebMCPSync<T>(options: WebMCPSyncOptions<T>): WebMCPSyncResult<T> {
-  const [state, setReactState] = useState<T>(options.initial);
-  const stateRef = useRef(state);
+  const [controller] = useState(() => experimental_createSyncStateController<T>(options.initial));
+  const [state, setReactState] = useState<T>(() => controller.getState());
   const optionsRef = useRef(options);
   useLayoutEffect(() => {
     optionsRef.current = options;
   }, [options]);
-  const mutationQueueRef = useRef<Promise<void>>(Promise.resolve());
 
-  const setState = useCallback<Dispatch<SetStateAction<T>>>((action) => {
-    const next =
-      typeof action === "function"
-        ? (action as (value: T) => T)(stateRef.current)
-        : action;
-    stateRef.current = next;
-    setReactState(next);
-  }, []);
+  useEffect(() => controller.subscribe(setReactState), [controller]);
+
+  const setState = useCallback<Dispatch<SetStateAction<T>>>(
+    (action) => {
+      if (typeof action === "function") {
+        controller.updateState(action as (value: T) => T);
+      } else {
+        controller.setState(action);
+      }
+    },
+    [controller],
+  );
 
   const Tools = (
     <>
@@ -75,34 +86,33 @@ export function experimental_useWebMCPSync<T>(options: WebMCPSyncOptions<T>): We
             description={metadata?.description ?? `State-synced: ${name}`}
             inputSchema={metadata?.inputSchema}
             annotations={metadata?.annotations}
-            handler={(args) => {
-              const run = mutationQueueRef.current.then(async (): Promise<CallToolResult> => {
-                try {
-                  const previous = stateRef.current;
-                  const next = await reducer(previous, args);
-                  setState(next);
-                  optionsRef.current.onMutation?.({ tool: name, args, previous, next });
-                  return {
-                    content: [{ type: "text", text: JSON.stringify(next) }],
-                    structuredContent: next as Record<string, unknown>,
-                  };
-                } catch (error) {
-                  return {
-                    content: [
-                      {
-                        type: "text",
-                        text: error instanceof Error ? error.message : "State mutation failed",
-                      },
-                    ],
-                    isError: true,
-                  };
-                }
-              });
-              mutationQueueRef.current = run.then(
-                () => undefined,
-                () => undefined,
-              );
-              return run;
+            handler={async (args, cbOptions): Promise<CallToolResult> => {
+              try {
+                let previous!: T;
+                const next = await controller.enqueueMutation(
+                  (current, a, opts) => {
+                    previous = current;
+                    return reducer(current, a, opts);
+                  },
+                  args,
+                  cbOptions,
+                );
+                optionsRef.current.onMutation?.({ tool: name, args, previous, next });
+                return {
+                  content: [{ type: "text", text: JSON.stringify(next) }],
+                  structuredContent: next as Record<string, unknown>,
+                };
+              } catch (error) {
+                return {
+                  content: [
+                    {
+                      type: "text",
+                      text: error instanceof Error ? error.message : "State mutation failed",
+                    },
+                  ],
+                  isError: true,
+                };
+              }
             }}
           />
         );

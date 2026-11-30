@@ -16,6 +16,8 @@ import {
   createPageBridgeClient,
   experimental_createConfirmQueue,
   experimental_createJourneyRegistry,
+  experimental_createSyncStateController,
+  experimental_wrapGuardedHandler,
   installPolyfill,
   isNativeModelContext,
   setJourneyRegistry,
@@ -186,18 +188,11 @@ export function experimental_useWebMCPSync<TState>(options: {
   update: (fn: (prev: TState) => TState) => void;
   dispose: () => void;
 } {
-  let current = options.initial;
-  const stateRef = ref(current) as Ref<TState>;
-  let queue: Promise<void> = Promise.resolve();
-
-  const set = (next: TState) => {
-    current = next;
+  const controller = experimental_createSyncStateController(options.initial);
+  const stateRef = ref(controller.getState()) as Ref<TState>;
+  const unsub = controller.subscribe((next) => {
     stateRef.value = next;
-  };
-
-  const update = (fn: (prev: TState) => TState) => {
-    set(fn(current));
-  };
+  });
 
   const handles = Object.entries(options.tools).map(([name, def]) =>
     useWebMCPTool({
@@ -207,30 +202,20 @@ export function experimental_useWebMCPSync<TState>(options: {
       inputSchema: def.inputSchema,
       outputSchema: def.outputSchema,
       annotations: def.annotations,
-      handler: (args, cbOptions) => {
-        const run = queue.then(async () => {
-          const next = await def.reducer(current, args, cbOptions);
-          set(next);
-          return next;
-        });
-        queue = run.then(
-          () => undefined,
-          () => undefined,
-        );
-        return run;
-      },
+      handler: (args, cbOptions) => controller.enqueueMutation(def.reducer, args, cbOptions),
     }),
   );
 
   const dispose = () => {
+    unsub();
     for (const h of handles) h.dispose();
   };
   registerScopeCleanup(dispose);
 
   return {
     state: readonly(stateRef) as Readonly<Ref<TState>>,
-    set,
-    update,
+    set: controller.setState,
+    update: controller.updateState,
     dispose,
   };
 }
@@ -340,29 +325,15 @@ export interface VueGuardedToolOptions extends VueToolOptions {
 export function experimental_useWebMCPGuardedTool(
   options: VueGuardedToolOptions,
 ): { dispose: () => void } {
-  const requiresConfirm = options.requiresConfirm ?? true;
   const injected = getCurrentInstance() ? inject(WEBMCP_CONFIRM_INJECTION_KEY, undefined) : undefined;
   const queue = options.confirmQueue ?? injected;
-
   return useWebMCPTool({
     ...options,
-    handler: async (args, cbOptions) => {
-      if (requiresConfirm && !queue) {
-        return {
-          content: [{ type: "text", text: "Confirmation provider unavailable" }],
-          isError: true,
-        };
-      }
-      if (requiresConfirm && queue) {
-        const approved = await queue.request(options.name, args, cbOptions?.signal);
-        if (!approved) {
-          return {
-            content: [{ type: "text", text: "User declined" }],
-            isError: true,
-          };
-        }
-      }
-      return await options.handler(args, cbOptions);
-    },
+    handler: experimental_wrapGuardedHandler({
+      name: options.name,
+      requiresConfirm: options.requiresConfirm,
+      queue,
+      handler: options.handler,
+    }),
   });
 }
