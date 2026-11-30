@@ -18,7 +18,8 @@
     "rust:test": "cargo test --workspace",
     "rust:clippy": "cargo clippy --workspace --all-targets -- -D warnings",
     "rust:build": "cargo build --release -p webmcp-bridge",
-    "release": "bun scripts/release.ts"
+    "release": "bun scripts/release.ts",
+    "release:crates": "bun scripts/release-crates.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",

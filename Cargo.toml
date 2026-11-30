@@ -18,6 +18,9 @@ members = [
 version = "0.2.0"
 edition = "2024"
 license = "MIT"
+repository = "https://github.com/TheGreatAxios/webmcp"
+keywords = ["webmcp", "mcp", "ai", "browser", "agents"]
+categories = ["web-programming", "network-programming"]
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -54,9 +57,9 @@ walkdir = "2"
 # Test-only WebSocket client
 tokio-tungstenite = "0.26"
 
-# Internal workspace crates
-webmcp-protocol = { path = "crates/webmcp-protocol" }
-webmcp-policy = { path = "crates/webmcp-policy" }
-webmcp-auth = { path = "crates/webmcp-auth" }
-webmcp-ws = { path = "crates/webmcp-ws" }
-webmcp-mcp = { path = "crates/webmcp-mcp" }
+# Internal workspace crates (versioned for crates.io publishing)
+webmcp-protocol = { version = "0.2.0", path = "crates/webmcp-protocol" }
+webmcp-policy = { version = "0.2.0", path = "crates/webmcp-policy" }
+webmcp-auth = { version = "0.2.0", path = "crates/webmcp-auth" }
+webmcp-ws = { version = "0.2.0", path = "crates/webmcp-ws" }
+webmcp-mcp = { version = "0.2.0", path = "crates/webmcp-mcp" }

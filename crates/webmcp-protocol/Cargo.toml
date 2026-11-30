@@ -1,8 +1,13 @@
 [package]
 name = "webmcp-protocol"
+description = "Pure zero-I/O W3C WebMCP domain types, bridge wire messages, validation, and hub port traits (L1)"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [lints]
 workspace = true

@@ -1,8 +1,13 @@
 [package]
 name = "webmcp-policy"
+description = "Pure zero-I/O W3C WebMCP security invariants, origin allowlists, two-sided cross-origin visibility, and journey policies (L1)"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [lints]
 workspace = true
