@@ -136,7 +136,7 @@
     },
     "packages/bridge": {
       "name": "@thegreataxios/webmcp-bridge",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "bin": {
         "webmcp-bridge": "./dist/cli.js",
       },
@@ -147,7 +147,7 @@
     },
     "packages/core": {
       "name": "@thegreataxios/webmcp-core",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "@w3c/webmcp-polyfill": "^0.2.0",
       },
@@ -157,7 +157,7 @@
     },
     "packages/elements": {
       "name": "@thegreataxios/webmcp-elements",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "@thegreataxios/webmcp-core": "workspace:*",
       },
@@ -168,7 +168,7 @@
     },
     "packages/react": {
       "name": "@thegreataxios/webmcp-react",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "@thegreataxios/webmcp-core": "workspace:*",
       },
@@ -188,7 +188,7 @@
     },
     "packages/svelte": {
       "name": "@thegreataxios/webmcp-svelte",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "@thegreataxios/webmcp-core": "workspace:*",
       },
@@ -203,7 +203,7 @@
     },
     "packages/vue": {
       "name": "@thegreataxios/webmcp-vue",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "@thegreataxios/webmcp-core": "workspace:*",
       },
@@ -218,7 +218,7 @@
     },
     "packages/webmcp": {
       "name": "@thegreataxios/webmcp",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
         "@thegreataxios/webmcp-bridge": "workspace:*",
         "@thegreataxios/webmcp-core": "workspace:*",

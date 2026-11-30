@@ -1,6 +1,6 @@
 {
   "name": "@thegreataxios/webmcp-elements",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Framework-agnostic Web Components (<webmcp-provider>, <webmcp-tool>, <webmcp-journey>) for W3C WebMCP",
   "type": "module",
   "main": "./dist/index.cjs",

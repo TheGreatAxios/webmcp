@@ -1,6 +1,6 @@
 {
   "name": "@thegreataxios/webmcp-svelte",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Svelte bindings for W3C WebMCP — context provider, tool registration, journeys, state sync, and bridge",
   "type": "module",
   "main": "./dist/index.cjs",

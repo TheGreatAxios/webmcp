@@ -1,6 +1,6 @@
 {
   "name": "@thegreataxios/webmcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "webmcp umbrella package — re-exports core, react, and bridge",
   "type": "module",
   "main": "./dist/index.cjs",
