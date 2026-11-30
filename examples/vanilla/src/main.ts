@@ -7,10 +7,10 @@ import {
   getRegistry,
   installPolyfill,
   isNativeModelContext,
-  registerWebMCPElements,
   setJourneyRegistry,
   validateToolDescriptor,
 } from "@thegreataxios/webmcp-core";
+import { registerWebMCPElements } from "@thegreataxios/webmcp-elements";
 
 // No React here. Custom elements + direct document.modelContext calls.
 registerWebMCPElements();
