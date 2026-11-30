@@ -6,7 +6,7 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::sync::Mutex;
 use webmcp_protocol::BridgeHub;
 
-use crate::jsonrpc::{McpServerInfo, handle_jsonrpc_request, tools_list_changed_notification};
+use super::jsonrpc::{McpServerInfo, handle_jsonrpc_request, tools_list_changed_notification};
 
 /// Run the stdio MCP server until stdin reaches EOF.
 pub async fn run_stdio_server(hub: Arc<dyn BridgeHub>, info: McpServerInfo) -> std::io::Result<()> {

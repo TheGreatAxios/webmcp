@@ -7,10 +7,9 @@ use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::post;
-use webmcp_guard::is_origin_allowed;
-use webmcp_protocol::BridgeHub;
+use webmcp_protocol::{BridgeHub, is_origin_allowed};
 
-use crate::jsonrpc::{McpServerInfo, handle_jsonrpc_request};
+use super::jsonrpc::{McpServerInfo, handle_jsonrpc_request};
 
 const MAX_HTTP_BODY_BYTES: usize = 1024 * 1024;
 

@@ -1,6 +1,6 @@
 [package]
-name = "webmcp-ws"
-description = "Localhost Axum WebSocket relay and thread-safe PageSessionHub for W3C WebMCP bridges (L2)"
+name = "webmcp-server"
+description = "Localhost WebSocket <-> MCP (stdio + Streamable HTTP) server library and `webmcp-bridge` CLI binary for W3C WebMCP"
 readme = "README.md"
 version.workspace = true
 edition.workspace = true
@@ -12,14 +12,24 @@ categories.workspace = true
 [lints]
 workspace = true
 
+[lib]
+name = "webmcp_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "webmcp-bridge"
+path = "src/main.rs"
+
 [dependencies]
 axum.workspace = true
+clap.workspace = true
 futures-util.workspace = true
+rand.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 subtle.workspace = true
 tokio.workspace = true
 uuid.workspace = true
-webmcp-guard.workspace = true
 webmcp-protocol.workspace = true
 
 [dev-dependencies]

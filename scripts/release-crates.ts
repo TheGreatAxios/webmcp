@@ -2,19 +2,12 @@
 // Lockstep crates.io release for the WebMCP Rust workspace.
 // Usage: bun scripts/release-crates.ts [--dry-run]
 //
-// Runs Rust verification gates, then publishes all 6 crates in L1 -> L2 -> L3 order:
-//   webmcp-protocol -> webmcp-policy -> webmcp-auth -> webmcp-ws -> webmcp-mcp -> webmcp-bridge
+// Runs Rust verification gates, then publishes both crates in L1 -> L2/L3 order:
+//   webmcp-protocol -> webmcp-server
 // Already-published versions on crates.io are skipped automatically (resumable).
 import { $ } from "bun";
 
-const CRATE_PUBLISH_ORDER = [
-  "webmcp-protocol",
-  "webmcp-guard",
-  "webmcp-auth",
-  "webmcp-ws",
-  "webmcp-mcp",
-  "webmcp-bridge-cli",
-] as const;
+const CRATE_PUBLISH_ORDER = ["webmcp-protocol", "webmcp-server"] as const;
 
 const dryRun = Bun.argv.includes("--dry-run");
 

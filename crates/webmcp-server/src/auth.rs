@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 
 use rand::RngCore;
 use subtle::ConstantTimeEq;
-use webmcp_guard::{BridgeConfig, DEFAULT_HOST, DEFAULT_PORT};
+use webmcp_protocol::{BridgeConfig, DEFAULT_HOST, DEFAULT_PORT};
 
 /// Generate a 256-bit random token encoded as 64 lowercase hex characters.
 #[must_use]

@@ -17,7 +17,7 @@
     "modularity:check": "bun scripts/check-modularity.ts",
     "rust:test": "cargo test --workspace",
     "rust:clippy": "cargo clippy --workspace --all-targets -- -D warnings",
-    "rust:build": "cargo build --release -p webmcp-bridge-cli",
+    "rust:build": "cargo build --release -p webmcp-server",
     "release": "bun scripts/release.ts",
     "release:crates": "bun scripts/release-crates.ts"
   },

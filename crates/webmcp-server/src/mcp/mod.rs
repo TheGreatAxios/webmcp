@@ -1,4 +1,4 @@
-//! L2 MCP server adapter: JSON-RPC 2.0 handler + stdio and Streamable HTTP transports.
+//! MCP 2025-03-26 JSON-RPC 2.0 server over stdio and Streamable HTTP (`POST /mcp`).
 
 pub mod http;
 pub mod jsonrpc;
