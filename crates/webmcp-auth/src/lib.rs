@@ -1,23 +1,26 @@
 //! L2 auth & environment config adapter: CSPRNG token generation, constant-time compare, env loading.
 
 use std::env;
+use std::fmt::Write as _;
 
 use rand::RngCore;
 use subtle::ConstantTimeEq;
 use webmcp_policy::{BridgeConfig, DEFAULT_HOST, DEFAULT_PORT};
 
 /// Generate a 256-bit random token encoded as 64 lowercase hex characters.
+#[must_use]
 pub fn generate_bridge_token() -> String {
     let mut bytes = [0u8; 32];
     rand::rng().fill_bytes(&mut bytes);
     let mut hex = String::with_capacity(64);
     for b in bytes {
-        hex.push_str(&format!("{b:02x}"));
+        let _ = write!(hex, "{b:02x}");
     }
     hex
 }
 
 /// Constant-time token comparison to avoid timing side channels.
+#[must_use]
 pub fn verify_token(candidate: &str, expected: &str) -> bool {
     let a = candidate.as_bytes();
     let b = expected.as_bytes();
@@ -28,6 +31,7 @@ pub fn verify_token(candidate: &str, expected: &str) -> bool {
 }
 
 /// Resolve `BridgeConfig` from `WEBMCP_BRIDGE_*` environment variables.
+#[must_use]
 pub fn resolve_bridge_config_from_env() -> BridgeConfig {
     let host = env::var("WEBMCP_BRIDGE_HOST").unwrap_or_else(|_| DEFAULT_HOST.to_string());
     let port = env::var("WEBMCP_BRIDGE_PORT")
@@ -37,14 +41,13 @@ pub fn resolve_bridge_config_from_env() -> BridgeConfig {
     let token = env::var("WEBMCP_BRIDGE_TOKEN").unwrap_or_default();
     let allowed_origins = env::var("WEBMCP_BRIDGE_ORIGINS")
         .ok()
-        .map(|s| {
+        .map_or_else(Vec::new, |s| {
             s.split(',')
                 .map(str::trim)
                 .filter(|v| !v.is_empty())
                 .map(ToString::to_string)
                 .collect()
-        })
-        .unwrap_or_default();
+        });
 
     BridgeConfig {
         host,
