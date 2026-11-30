@@ -2,12 +2,20 @@
 // Lockstep release for @thegreataxios/webmcp*.
 // Usage: bun scripts/release.ts <version> --otp <code> [--dry-run]
 //
-// Bumps all four packages together, publishes in dependency order,
-// restores workspace:* deps, then commits + tags. Re running with a fresh
-// OTP resumes: already-published versions are skipped.
+// Runs full TS + Rust verification gates, bumps all seven npm packages together,
+// publishes in dependency order, restores workspace:* deps, then commits + tags.
+// Re-running with a fresh OTP resumes: already-published versions are skipped.
 import { $ } from "bun";
 
-const PUBLISH_ORDER = ["core", "bridge", "react", "webmcp"] as const;
+const PUBLISH_ORDER = [
+  "core",
+  "elements",
+  "svelte",
+  "vue",
+  "bridge",
+  "react",
+  "webmcp",
+] as const;
 const SCOPE = "@thegreataxios";
 
 function usage(): never {
@@ -78,9 +86,14 @@ if (current === version) {
 }
 
 // 2. Checks ------------------------------------------------------------------
+await run("bun run modularity:check");
 await run("bun run build");
 await run("bun run test");
 await run("bun run typecheck");
+await run("bun run build:examples");
+await run("bun run arch:check");
+await run("bun run rust:test");
+await run("bun run rust:clippy");
 
 // 3. Bump + rewrite workspace:* ----------------------------------------------
 for (const dir of PUBLISH_ORDER) {
@@ -122,7 +135,8 @@ for (const dir of PUBLISH_ORDER) {
 if (failed) process.exit(1);
 
 // 6. Commit + tag --------------------------------------------------------------
-await run(`git add packages/core/package.json packages/react/package.json packages/bridge/package.json packages/webmcp/package.json bun.lock`);
+const pkgFiles = PUBLISH_ORDER.map(pkgPath).join(" ");
+await run(`git add ${pkgFiles} bun.lock`);
 await run(`git commit -m "chore(release): v${version}"`);
 await run(`git tag v${version}`);
 
