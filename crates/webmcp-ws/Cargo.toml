@@ -1,8 +1,13 @@
 [package]
 name = "webmcp-ws"
+description = "Localhost Axum WebSocket relay and thread-safe PageSessionHub for W3C WebMCP bridges (L2)"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [lints]
 workspace = true
