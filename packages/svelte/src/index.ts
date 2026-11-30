@@ -3,10 +3,13 @@ import { writable, type Readable } from "svelte/store";
 import {
   cleanupPolyfill,
   createPageBridgeClient,
+  experimental_createConfirmQueue,
   experimental_createJourneyRegistry,
   installPolyfill,
   isNativeModelContext,
   setJourneyRegistry,
+  type ConfirmPrompt,
+  type ConfirmQueue,
   type JourneyRegistry,
   type JsonSchema,
   type PageBridgeStatus,
@@ -16,6 +19,7 @@ import {
 } from "@thegreataxios/webmcp-core";
 
 const WEBMCP_CONTEXT_KEY = Symbol("webmcp-svelte-context");
+const WEBMCP_CONFIRM_KEY = Symbol("webmcp-svelte-confirm");
 
 export interface WebMCPSvelteContext {
   readonly available: boolean;
@@ -277,4 +281,68 @@ export function experimental_useWebMCPBridge(options: {
     status: { subscribe: statusStore.subscribe },
     disconnect,
   };
+}
+
+/**
+ * Create a HITL confirmation queue for Svelte components and expose the active prompt as a store.
+ */
+export function experimental_createWebMCPConfirm(): {
+  pending: Readable<ConfirmPrompt | null>;
+  queue: ConfirmQueue;
+  dispose: () => void;
+} {
+  const queue = experimental_createConfirmQueue();
+  const store = writable<ConfirmPrompt | null>(queue.getPending());
+  const unsub = queue.subscribe((next) => store.set(next));
+
+  const dispose = () => {
+    unsub();
+    queue.dispose();
+  };
+
+  trySetContext(WEBMCP_CONFIRM_KEY, queue);
+  tryOnDestroy(dispose);
+
+  return {
+    pending: { subscribe: store.subscribe },
+    queue,
+    dispose,
+  };
+}
+
+export interface SvelteGuardedToolOptions extends SvelteToolOptions {
+  requiresConfirm?: boolean;
+  confirmQueue?: ConfirmQueue;
+}
+
+/**
+ * Register a WebMCP tool guarded by a HITL confirmation queue (fails closed if none is provided).
+ */
+export function experimental_useWebMCPGuardedTool(
+  options: SvelteGuardedToolOptions,
+): { dispose: () => void } {
+  const requiresConfirm = options.requiresConfirm ?? true;
+  const queue = options.confirmQueue ?? tryGetContext<ConfirmQueue>(WEBMCP_CONFIRM_KEY);
+
+  return useWebMCPTool({
+    ...options,
+    handler: async (args, cbOptions) => {
+      if (requiresConfirm && !queue) {
+        return {
+          content: [{ type: "text", text: "Confirmation provider unavailable" }],
+          isError: true,
+        };
+      }
+      if (requiresConfirm && queue) {
+        const approved = await queue.request(options.name, args, cbOptions?.signal);
+        if (!approved) {
+          return {
+            content: [{ type: "text", text: "User declined" }],
+            isError: true,
+          };
+        }
+      }
+      return await options.handler(args, cbOptions);
+    },
+  });
 }
