@@ -17,10 +17,9 @@ Browser Tab (TypeScript — headless core + thin adapters)
          │
          │  ws://127.0.0.1:17321/ws  (localhost-only, origin-checked, constant-time token auth)
          ▼
-Off-Browser Bridge (Rust L1 / L2 / L3 workspace, enforced by arch-lint)
-├── L1 (zero I/O):  webmcp-protocol, webmcp-guard
-├── L2 (adapters):  webmcp-auth, webmcp-ws, webmcp-mcp (stdio + Streamable HTTP /mcp)
-└── L3 (binary):    webmcp-bridge-cli (`webmcp-bridge`)  ──►  Cursor / Claude / any MCP client
+Off-Browser Bridge (Rust L1 / L2-L3 workspace, enforced by arch-lint)
+├── L1 (zero I/O):  webmcp-protocol (types, wire messages, validation, origin & journey policy)
+└── L2/L3:          webmcp-server   (auth, localhost WS relay, MCP stdio + Streamable HTTP, `webmcp-bridge` CLI)
 ```
 
 ---
@@ -57,13 +56,9 @@ Off-Browser Bridge (Rust L1 / L2 / L3 workspace, enforced by arch-lint)
 
 | Crate / App | Layer | Responsibility |
 |---|---|---|
-| `crates/arch-lint` | Tooling | Enforces layer boundaries, forbidden crates, and 450-line file budgets (`arch-rules.toml`) |
-| `crates/webmcp-protocol` | L1 | Pure domain types, wire messages, validation, and `BridgeHub` port trait (zero I/O) |
-| `crates/webmcp-guard` | L1 | Localhost bind invariants, origin allowlists, two-sided cross-origin visibility, journeys |
-| `crates/webmcp-auth` | L2 | 256-bit CSPRNG token generator, constant-time token compare, env config loader |
-| `crates/webmcp-ws` | L2 | Localhost Axum WebSocket relay + `PageSessionHub` |
-| `crates/webmcp-mcp` | L2 | JSON-RPC 2.0 MCP server over `stdio` and Streamable HTTP (`POST /mcp`) |
-| `apps/webmcp-bridge` (`webmcp-bridge-cli`) | L3 | Static CLI binary (`webmcp-bridge`) |
+| `crates/arch-lint` *(unpublished)* | Tooling | Enforces layer boundaries, forbidden crates, and 450-line file budgets (`arch-rules.toml`) |
+| `crates/webmcp-protocol` | L1 | Zero-I/O domain types, wire messages, validation, origin/journey security policy, and `BridgeHub` trait |
+| `crates/webmcp-server` | L2/L3 | Auth, localhost WS relay, MCP stdio + Streamable HTTP (`POST /mcp`), and static `webmcp-bridge` CLI |
 
 ---
 

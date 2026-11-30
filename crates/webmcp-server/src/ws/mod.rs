@@ -1,4 +1,4 @@
-//! L2 WebSocket transport adapter: localhost WS server and `PageSessionHub` implementing `BridgeHub`.
+//! Localhost Axum WebSocket relay and `PageSessionHub` implementing `webmcp_protocol::BridgeHub`.
 
 pub mod server;
 pub mod session;

@@ -1,17 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
-    # Tooling
+    # Tooling (unpublished)
     "crates/arch-lint",
-    # L1 — Pure domain types, protocol, & guard policy (zero I/O)
+    # L1 — Pure domain types, wire protocol, validation, & security policy (zero I/O)
     "crates/webmcp-protocol",
-    "crates/webmcp-guard",
-    # L2 — Concrete I/O adapters (depend only on L1)
-    "crates/webmcp-auth",
-    "crates/webmcp-ws",
-    "crates/webmcp-mcp",
-    # L3 — Composition root
-    "apps/webmcp-bridge",
+    # L2/L3 — Auth, localhost WS relay, MCP stdio/HTTP server, and `webmcp-bridge` CLI
+    "crates/webmcp-server",
 ]
 
 [workspace.package]
@@ -57,9 +52,5 @@ walkdir = "2"
 # Test-only WebSocket client
 tokio-tungstenite = "0.26"
 
-# Internal workspace crates (versioned for crates.io publishing)
+# Internal workspace crate (versioned for crates.io publishing)
 webmcp-protocol = { version = "0.2.0", path = "crates/webmcp-protocol" }
-webmcp-guard = { version = "0.2.0", path = "crates/webmcp-guard" }
-webmcp-auth = { version = "0.2.0", path = "crates/webmcp-auth" }
-webmcp-ws = { version = "0.2.0", path = "crates/webmcp-ws" }
-webmcp-mcp = { version = "0.2.0", path = "crates/webmcp-mcp" }

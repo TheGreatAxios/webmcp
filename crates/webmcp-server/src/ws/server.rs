@@ -13,10 +13,11 @@ use futures_util::{SinkExt, StreamExt};
 use subtle::ConstantTimeEq;
 use tokio::net::TcpListener;
 use tokio::sync::mpsc;
-use webmcp_guard::{BridgeConfig, ConfigError, is_origin_allowed};
-use webmcp_protocol::{BridgeClientMessage, BridgeServerMessage};
+use webmcp_protocol::{
+    BridgeClientMessage, BridgeConfig, BridgeServerMessage, ConfigError, is_origin_allowed,
+};
 
-use crate::session::PageSessionHub;
+use super::session::PageSessionHub;
 
 const MAX_WS_FRAME_BYTES: usize = 1024 * 1024;
 

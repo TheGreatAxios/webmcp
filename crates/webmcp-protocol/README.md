@@ -1,14 +1,13 @@
 # webmcp-protocol
 
-Pure zero-I/O **L1** domain types, wire protocol messages, validation rules, and the `BridgeHub` port trait for [W3C WebMCP](https://github.com/webmachinelearning/webmcp).
+Pure zero-I/O **L1** core for [W3C WebMCP](https://github.com/webmachinelearning/webmcp): domain types, wire protocol messages, validation, localhost/cross-origin security policies, journey filtering, and the `BridgeHub` port trait.
 
 ## Highlights
 
-- **Zero I/O:** No `tokio`, `axum`, or runtime dependencies (enforced by `arch-lint`).
-- **W3C WebMCP Nov 2026 vocabulary:** `ToolAnnotations` (`readOnlyHint`, `untrustedContentHint`, `consequentialHint`, `debugging`), `BridgeToolSummary`, `CallToolResult`, `ContentBlock`.
-- **Bridge wire protocol:** `BridgeClientMessage` (`auth`, `sync_tools`, `tool_result`) and `BridgeServerMessage` (`auth_required`, `auth_ok`, `error`, `execute_tool`, `cancel_tool`).
-- **Validation:** `validate_tool_name`, `validate_tool_description`, `validate_tool_summary`.
-- **Port trait:** `BridgeHub` decouples WebSocket relay (`webmcp-ws`) from MCP servers (`webmcp-mcp`).
+- **Zero I/O:** No `tokio`, `axum`, `clap`, or `rand` dependencies (enforced by `arch-lint`).
+- **W3C WebMCP Nov 2026 vocabulary:** `ToolAnnotations`, `BridgeToolSummary`, `CallToolResult`, `ContentBlock`.
+- **Bridge wire protocol:** `BridgeClientMessage` & `BridgeServerMessage` (`auth`, `sync_tools`, `execute_tool`, `cancel_tool`, `tool_result`).
+- **Security policies:** `BridgeConfig` (localhost-only bind + min 32-char token), `is_origin_allowed`, W3C Section 6.3.4 `is_tool_visible_to_caller`, and `JourneyState`.
 
 ## Usage
 

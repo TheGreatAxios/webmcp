@@ -3,7 +3,8 @@
 use std::collections::{HashMap, HashSet};
 
 use serde::{Deserialize, Serialize};
-use webmcp_protocol::BridgeToolSummary;
+
+use crate::types::BridgeToolSummary;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct JourneyDefinition {

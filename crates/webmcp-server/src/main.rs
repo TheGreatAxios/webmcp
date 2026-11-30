@@ -4,11 +4,10 @@ use std::process;
 use std::sync::Arc;
 
 use clap::Parser;
-use webmcp_auth::{generate_bridge_token, resolve_bridge_config_from_env};
-use webmcp_guard::BridgeConfig;
-use webmcp_mcp::{McpServerInfo, build_mcp_http_router, run_stdio_server};
-use webmcp_protocol::BridgeHub;
-use webmcp_ws::{PageSessionHub, serve_ws};
+use webmcp_protocol::{BridgeConfig, BridgeHub};
+use webmcp_server::auth::{generate_bridge_token, resolve_bridge_config_from_env};
+use webmcp_server::mcp::{McpServerInfo, build_mcp_http_router, run_stdio_server};
+use webmcp_server::ws::{PageSessionHub, serve_ws};
 
 #[derive(Debug, Parser)]
 #[command(
