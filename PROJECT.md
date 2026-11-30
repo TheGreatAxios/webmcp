@@ -10,13 +10,13 @@ Enforced by `crates/arch-lint` (`cargo run -p arch-lint -- check`):
 
 - **L1 (zero I/O, no `tokio`/`axum`/`clap`/`rand`):**
   - `webmcp-protocol`: canonical tool types, wire messages, validation, `BridgeHub` port trait.
-  - `webmcp-policy`: localhost-only bind invariants, origin allowlists, two-sided cross-origin visibility, journey state machine.
+  - `webmcp-guard`: localhost-only bind invariants, origin allowlists, two-sided cross-origin visibility, journey state machine.
 - **L2 (concrete I/O adapters, depend only on L1, isolated from each other):**
   - `webmcp-auth`: CSPRNG token generation, constant-time verification, env loading.
   - `webmcp-ws`: localhost Axum WebSocket relay + `PageSessionHub` implementing `BridgeHub`.
   - `webmcp-mcp`: MCP JSON-RPC 2.0 server (`stdio` + Streamable HTTP `POST /mcp`).
 - **L3 (composition root):**
-  - `apps/webmcp-bridge`: static CLI binary wiring L1 + L2.
+  - `apps/webmcp-bridge` (`webmcp-bridge-cli`): static `webmcp-bridge` CLI binary wiring L1 + L2.
 
 ### 2. TypeScript Browser Packages (`packages/*`)
 

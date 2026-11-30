@@ -11,10 +11,10 @@ match_exact = ["arch-lint"]
 allowed_layer_deps = []
 forbidden_external_crates = []
 
-# ── L1: Pure domain types, protocol, and policy (zero I/O) ─────────────────────
+# ── L1: Pure domain types, protocol, and guard policy (zero I/O) ───────────────
 [[layers]]
 name = "L1"
-match_exact = ["webmcp-protocol", "webmcp-policy"]
+match_exact = ["webmcp-protocol", "webmcp-guard"]
 allowed_layer_deps = ["L1"]
 forbidden_external_crates = [
     "tokio",
@@ -34,7 +34,7 @@ forbidden_external_crates = ["clap"]
 # ── L3: Composition root ──────────────────────────────────────────────────────
 [[layers]]
 name = "L3"
-match_exact = ["webmcp-bridge"]
+match_exact = ["webmcp-bridge-cli"]
 allowed_layer_deps = ["L1", "L2"]
 forbidden_external_crates = []
 
@@ -42,7 +42,7 @@ forbidden_external_crates = []
 [[domain_rules]]
 name = "protocol-is-leaf"
 from_prefixes = ["webmcp-protocol"]
-deny_target_prefixes = ["webmcp-policy", "webmcp-auth", "webmcp-ws", "webmcp-mcp"]
+deny_target_prefixes = ["webmcp-guard", "webmcp-auth", "webmcp-ws", "webmcp-mcp"]
 
 [[domain_rules]]
 name = "ws-does-not-know-mcp"

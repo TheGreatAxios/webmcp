@@ -9,11 +9,11 @@ import { $ } from "bun";
 
 const CRATE_PUBLISH_ORDER = [
   "webmcp-protocol",
-  "webmcp-policy",
+  "webmcp-guard",
   "webmcp-auth",
   "webmcp-ws",
   "webmcp-mcp",
-  "webmcp-bridge",
+  "webmcp-bridge-cli",
 ] as const;
 
 const dryRun = Bun.argv.includes("--dry-run");

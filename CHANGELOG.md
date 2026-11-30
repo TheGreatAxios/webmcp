@@ -5,7 +5,7 @@ All seven npm packages (`@thegreataxios/webmcp-core`, `-elements`, `-svelte`, `-
 ## [Unreleased]
 
 ### Added
-- **Rust L1/L2/L3 bridge & protocol workspace** (`crates/arch-lint`, `webmcp-protocol`, `webmcp-policy`, `webmcp-auth`, `webmcp-ws`, `webmcp-mcp`, `apps/webmcp-bridge`) with `stdio` and Streamable HTTP (`POST /mcp`) transports, localhost-only binding, Origin enforcement, constant-time token auth, and DoS limits.
+- **Rust L1/L2/L3 bridge & protocol workspace** (`crates/arch-lint`, `webmcp-protocol`, `webmcp-guard`, `webmcp-auth`, `webmcp-ws`, `webmcp-mcp`, `webmcp-bridge-cli`) with `stdio` and Streamable HTTP (`POST /mcp`) transports, localhost-only binding, Origin enforcement, constant-time token auth, and DoS limits.
 - **W3C WebMCP Nov 2026 spec alignment** in `@thegreataxios/webmcp-core`: wraps `@w3c/webmcp-polyfill`, adds `Tool` snapshots, `document.modelContext.getTools({ fromOrigins })`, `executeTool(tool, input, { signal })`, `waitForToolsUntil()`, `ToolActivatedEvent`, `ToolCancelEvent`, `consequentialHint`/`debugging` annotations, two-sided cross-origin visibility, and `DataError` input validation.
 - **Experimental Chrome/Blink surfaces** in `@thegreataxios/webmcp-core`: `experimental_enableDeclarativeForms()` (`<form toolname tooldescription toolautosubmit>`, `SubmitEvent.agentInvoked`/`respondWith()`, hidden-input exclusion) and `experimental_createContinuationManager()` (`invocation.requestToken()` + `resumeTool()`).
 - **New framework adapters:** `@thegreataxios/webmcp-elements` (Web Components), `@thegreataxios/webmcp-svelte` (Svelte 4/5), and `@thegreataxios/webmcp-vue` (Vue 3 Composition API & plugin), all re-exported from `@thegreataxios/webmcp`.

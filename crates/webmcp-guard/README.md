@@ -1,4 +1,4 @@
-# webmcp-policy
+# webmcp-guard
 
 Pure zero-I/O **L1** security invariants and policy rules for [W3C WebMCP](https://github.com/webmachinelearning/webmcp).
 
@@ -13,7 +13,7 @@ Pure zero-I/O **L1** security invariants and policy rules for [W3C WebMCP](https
 
 ```toml
 [dependencies]
-webmcp-policy = "0.2"
+webmcp-guard = "0.2"
 ```
 
 ## License

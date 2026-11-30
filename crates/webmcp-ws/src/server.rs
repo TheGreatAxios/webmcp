@@ -13,7 +13,7 @@ use futures_util::{SinkExt, StreamExt};
 use subtle::ConstantTimeEq;
 use tokio::net::TcpListener;
 use tokio::sync::mpsc;
-use webmcp_policy::{BridgeConfig, ConfigError, is_origin_allowed};
+use webmcp_guard::{BridgeConfig, ConfigError, is_origin_allowed};
 use webmcp_protocol::{BridgeClientMessage, BridgeServerMessage};
 
 use crate::session::PageSessionHub;

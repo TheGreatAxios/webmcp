@@ -18,9 +18,9 @@ Browser Tab (TypeScript — headless core + thin adapters)
          │  ws://127.0.0.1:17321/ws  (localhost-only, origin-checked, constant-time token auth)
          ▼
 Off-Browser Bridge (Rust L1 / L2 / L3 workspace, enforced by arch-lint)
-├── L1 (zero I/O):  webmcp-protocol, webmcp-policy
+├── L1 (zero I/O):  webmcp-protocol, webmcp-guard
 ├── L2 (adapters):  webmcp-auth, webmcp-ws, webmcp-mcp (stdio + Streamable HTTP /mcp)
-└── L3 (binary):    apps/webmcp-bridge  ──►  Cursor / Claude / any MCP client
+└── L3 (binary):    webmcp-bridge-cli (`webmcp-bridge`)  ──►  Cursor / Claude / any MCP client
 ```
 
 ---
@@ -59,11 +59,11 @@ Off-Browser Bridge (Rust L1 / L2 / L3 workspace, enforced by arch-lint)
 |---|---|---|
 | `crates/arch-lint` | Tooling | Enforces layer boundaries, forbidden crates, and 450-line file budgets (`arch-rules.toml`) |
 | `crates/webmcp-protocol` | L1 | Pure domain types, wire messages, validation, and `BridgeHub` port trait (zero I/O) |
-| `crates/webmcp-policy` | L1 | Localhost bind invariants, origin allowlists, two-sided cross-origin visibility, journeys |
+| `crates/webmcp-guard` | L1 | Localhost bind invariants, origin allowlists, two-sided cross-origin visibility, journeys |
 | `crates/webmcp-auth` | L2 | 256-bit CSPRNG token generator, constant-time token compare, env config loader |
 | `crates/webmcp-ws` | L2 | Localhost Axum WebSocket relay + `PageSessionHub` |
 | `crates/webmcp-mcp` | L2 | JSON-RPC 2.0 MCP server over `stdio` and Streamable HTTP (`POST /mcp`) |
-| `apps/webmcp-bridge` | L3 | Static CLI binary (`webmcp-bridge`) |
+| `apps/webmcp-bridge` (`webmcp-bridge-cli`) | L3 | Static CLI binary (`webmcp-bridge`) |
 
 ---
 

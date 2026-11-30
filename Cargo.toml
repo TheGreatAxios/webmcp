@@ -3,9 +3,9 @@ resolver = "2"
 members = [
     # Tooling
     "crates/arch-lint",
-    # L1 — Pure domain types, protocol, & policy (zero I/O)
+    # L1 — Pure domain types, protocol, & guard policy (zero I/O)
     "crates/webmcp-protocol",
-    "crates/webmcp-policy",
+    "crates/webmcp-guard",
     # L2 — Concrete I/O adapters (depend only on L1)
     "crates/webmcp-auth",
     "crates/webmcp-ws",
@@ -59,7 +59,7 @@ tokio-tungstenite = "0.26"
 
 # Internal workspace crates (versioned for crates.io publishing)
 webmcp-protocol = { version = "0.2.0", path = "crates/webmcp-protocol" }
-webmcp-policy = { version = "0.2.0", path = "crates/webmcp-policy" }
+webmcp-guard = { version = "0.2.0", path = "crates/webmcp-guard" }
 webmcp-auth = { version = "0.2.0", path = "crates/webmcp-auth" }
 webmcp-ws = { version = "0.2.0", path = "crates/webmcp-ws" }
 webmcp-mcp = { version = "0.2.0", path = "crates/webmcp-mcp" }

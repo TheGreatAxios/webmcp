@@ -1,11 +1,11 @@
-# webmcp-bridge
+# webmcp-bridge-cli
 
-Static localhost WebSocket ↔ MCP (`stdio` + Streamable HTTP `POST /mcp`) CLI bridge for [W3C WebMCP](https://github.com/webmachinelearning/webmcp) browser tools — no Chrome extension or JS runtime required.
+Static localhost WebSocket ↔ MCP (`stdio` + Streamable HTTP `POST /mcp`) CLI bridge for [W3C WebMCP](https://github.com/webmachinelearning/webmcp) browser tools — installs the `webmcp-bridge` binary with no Chrome extension or JS runtime required.
 
 ## Install
 
 ```bash
-cargo install webmcp-bridge
+cargo install webmcp-bridge-cli
 ```
 
 ## Quick Start
