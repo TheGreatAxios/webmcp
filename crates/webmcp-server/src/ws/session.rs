@@ -94,10 +94,21 @@ impl PageSessionHub {
     }
 
     /// Handle a validated message from an authenticated browser page.
-    pub async fn handle_authenticated_message(&self, msg: BridgeClientMessage) {
+    /// Ignores `SyncTools` from superseded sessions so a stale tab cannot clobber the active tab.
+    pub async fn handle_authenticated_message(&self, session_id: Uuid, msg: BridgeClientMessage) {
         match msg {
             BridgeClientMessage::Auth { .. } => {}
             BridgeClientMessage::SyncTools { tools } => {
+                let is_active = self
+                    .inner
+                    .outbound
+                    .read()
+                    .await
+                    .as_ref()
+                    .is_some_and(|s| s.id == session_id);
+                if !is_active {
+                    return;
+                }
                 let valid: Vec<BridgeToolSummary> = tools
                     .into_iter()
                     .filter(|t| validate_tool_summary(t).is_ok())
@@ -186,10 +197,38 @@ impl BridgeHub for PageSessionHub {
                 return Err(HubError::NoPageConnected);
             }
 
+            struct PendingDropGuard {
+                hub: PageSessionHub,
+                id: Option<String>,
+            }
+            impl Drop for PendingDropGuard {
+                fn drop(&mut self) {
+                    if let Some(id) = self.id.take() {
+                        let hub = self.hub.clone();
+                        tokio::spawn(async move {
+                            hub.inner.pending.lock().await.remove(&id);
+                            hub.cancel_tool(id).await;
+                        });
+                    }
+                }
+            }
+
+            let mut guard = PendingDropGuard {
+                hub: self.clone(),
+                id: Some(id.clone()),
+            };
+
             match tokio::time::timeout(self.inner.timeout, rx).await {
-                Ok(Ok(result)) => result,
-                Ok(Err(_)) => Err(HubError::Disconnected),
+                Ok(Ok(result)) => {
+                    guard.id = None;
+                    result
+                }
+                Ok(Err(_)) => {
+                    guard.id = None;
+                    Err(HubError::Disconnected)
+                }
                 Err(_) => {
+                    guard.id = None;
                     self.inner.pending.lock().await.remove(&id);
                     self.cancel_tool(id).await;
                     Err(HubError::Timeout)
@@ -218,7 +257,7 @@ mod tests {
         let (tx2, mut rx2) = mpsc::unbounded_channel();
 
         let id1 = hub.attach(tx1).await;
-        let _id2 = hub.attach(tx2).await;
+        let id2 = hub.attach(tx2).await;
 
         // Closing the stale first tab must NOT clear the active second tab.
         hub.detach(id1).await;
@@ -235,10 +274,13 @@ mod tests {
             BridgeServerMessage::ExecuteTool { id, .. } => id,
             other => panic!("unexpected frame: {other:?}"),
         };
-        hub.handle_authenticated_message(BridgeClientMessage::ToolResult {
-            id: call_id,
-            result: ToolResultPayload::Value(json!({ "ok": true })),
-        })
+        hub.handle_authenticated_message(
+            id2,
+            BridgeClientMessage::ToolResult {
+                id: call_id,
+                result: ToolResultPayload::Value(json!({ "ok": true })),
+            },
+        )
         .await;
 
         assert_eq!(
@@ -288,6 +330,8 @@ mod tests {
     #[tokio::test]
     async fn sync_tools_caps_count_and_drops_invalid_tools() {
         let hub = PageSessionHub::new();
+        let (tx, _rx) = mpsc::unbounded_channel();
+        let session_id = hub.attach(tx).await;
         let mut tools = vec![BridgeToolSummary {
             name: "bad name with spaces".into(),
             title: None,
@@ -306,7 +350,7 @@ mod tests {
                 annotations: None,
             });
         }
-        hub.handle_authenticated_message(BridgeClientMessage::SyncTools { tools })
+        hub.handle_authenticated_message(session_id, BridgeClientMessage::SyncTools { tools })
             .await;
 
         let synced = hub.list_tools().await;

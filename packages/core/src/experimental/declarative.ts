@@ -272,11 +272,14 @@ export function experimental_enableDeclarativeForms(
             }
 
             // Manual submit mode: focus submit button and wait for user submission or abort.
+            if (execOptions?.signal?.aborted) {
+              throw execOptions.signal.reason ?? new DOMException("Aborted", "AbortError");
+            }
             submitBtn?.focus?.();
             return await new Promise<unknown>((resolve, reject) => {
               const cleanup = () => {
                 clearTimeout(timer);
-                form.removeEventListener("submit", onManualSubmit);
+                form.removeEventListener("submit", onManualSubmit, { capture: true });
                 execOptions?.signal?.removeEventListener("abort", onAbort);
               };
               const onAbort = () => {
@@ -303,7 +306,7 @@ export function experimental_enableDeclarativeForms(
               }, manualTimeout);
 
               execOptions?.signal?.addEventListener("abort", onAbort, { once: true });
-              form.addEventListener("submit", onManualSubmit, { once: true });
+              form.addEventListener("submit", onManualSubmit, { capture: true, once: true });
             });
           } finally {
             form.classList.remove(FORM_ACTIVE_CLASS);

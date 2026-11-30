@@ -37,6 +37,7 @@ export function experimental_createConfirmQueue(): ConfirmQueue {
   };
 
   const advance = () => {
+    if (activePrompt !== null) return;
     if (disposed || queue.length === 0) {
       activePrompt = null;
       notify();

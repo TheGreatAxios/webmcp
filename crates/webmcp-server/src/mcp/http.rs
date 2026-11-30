@@ -42,7 +42,13 @@ async fn handle_mcp_post(
     headers: HeaderMap,
     body: String,
 ) -> impl IntoResponse {
-    let origin = headers.get("origin").and_then(|v| v.to_str().ok());
+    let origin = match headers.get("origin") {
+        None => None,
+        Some(v) => match v.to_str() {
+            Ok(s) => Some(s),
+            Err(_) => return (StatusCode::FORBIDDEN, "Forbidden origin").into_response(),
+        },
+    };
     if !is_origin_allowed(origin, &state.allowed_origins) {
         return (StatusCode::FORBIDDEN, "Forbidden origin").into_response();
     }

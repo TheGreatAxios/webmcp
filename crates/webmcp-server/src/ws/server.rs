@@ -45,8 +45,7 @@ pub async fn serve_ws(
     config: BridgeConfig,
 ) -> Result<(SocketAddr, TcpListener, Router), Box<dyn std::error::Error + Send + Sync>> {
     config.validate()?;
-    let bind_addr = format!("{}:{}", config.host, config.port);
-    let listener = TcpListener::bind(&bind_addr).await?;
+    let listener = TcpListener::bind((config.host.as_str(), config.port)).await?;
     let local_addr = listener.local_addr()?;
     let router = build_ws_router(hub, config);
     Ok((local_addr, listener, router))
@@ -61,12 +60,19 @@ async fn ws_upgrade_handler(
     headers: HeaderMap,
     State(state): State<WsState>,
 ) -> impl IntoResponse {
-    let origin = headers.get("origin").and_then(|v| v.to_str().ok());
+    let origin = match headers.get("origin") {
+        None => None,
+        Some(v) => match v.to_str() {
+            Ok(s) => Some(s),
+            Err(_) => return (StatusCode::FORBIDDEN, "Forbidden origin").into_response(),
+        },
+    };
     if !is_origin_allowed(origin, &state.config.allowed_origins) {
         return (StatusCode::FORBIDDEN, "Forbidden origin").into_response();
     }
 
-    ws.on_upgrade(move |socket| handle_socket(socket, state))
+    ws.max_message_size(MAX_WS_FRAME_BYTES)
+        .on_upgrade(move |socket| handle_socket(socket, state))
         .into_response()
 }
 
@@ -145,7 +151,10 @@ async fn handle_socket(socket: WebSocket, state: WsState) {
                     break;
                 }
                 if let Ok(parsed) = serde_json::from_str::<BridgeClientMessage>(&text) {
-                    state.hub.handle_authenticated_message(parsed).await;
+                    state
+                        .hub
+                        .handle_authenticated_message(session_id, parsed)
+                        .await;
                 }
             }
             Message::Close(_) => break,
