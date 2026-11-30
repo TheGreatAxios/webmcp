@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meridian Science Foundation — 2026 Independent Research Fellowship</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f6f4ef' stroke='%231d4d3e' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='13' fill='%231d4d3e'%3EM%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="masthead-brand">
+          <div class="institution-mark" aria-hidden="true">MSF</div>
+          <div>
+            <p class="institution-eyebrow">Meridian Science Foundation · Office of Fellowships</p>
+            <h1 class="institution-title">2026 Independent Research Fellowship</h1>
+          </div>
+        </div>
+        <dl class="cycle-meta">
+          <div>
+            <dt>Program Code</dt>
+            <dd class="mono">MSF-IRF-2026</dd>
+          </div>
+          <div>
+            <dt>Submission Deadline</dt>
+            <dd>15 October 2026</dd>
+          </div>
+          <div>
+            <dt>Award Ceiling</dt>
+            <dd class="mono">$250,000 USD</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <main class="portal-shell">
+      <aside class="ledger-sidebar" aria-label="Application progress and budget ledger">
+        <section class="sidebar-card">
+          <div class="sidebar-header">
+            <span class="sidebar-kicker">Dossier Status</span>
+            <span id="dossier-status-pill" class="status-pill status-draft">In Progress</span>
+          </div>
+
+          <nav class="section-nav" aria-label="Application sections">
+            <a href="#section-pi" class="nav-row" data-section="pi">
+              <span class="nav-num mono">I</span>
+              <span class="nav-label">Principal Investigator</span>
+              <span class="nav-count mono" id="count-pi">0/5</span>
+            </a>
+            <a href="#section-proposal" class="nav-row" data-section="proposal">
+              <span class="nav-num mono">II</span>
+              <span class="nav-label">Project Proposal</span>
+              <span class="nav-count mono" id="count-proposal">1/4</span>
+            </a>
+            <a href="#section-budget" class="nav-row" data-section="budget">
+              <span class="nav-num mono">III</span>
+              <span class="nav-label">Line-Item Budget</span>
+              <span class="nav-count mono" id="count-budget">0/4</span>
+            </a>
+            <a href="#section-attestation" class="nav-row" data-section="attestation">
+              <span class="nav-num mono">IV</span>
+              <span class="nav-label">Final Attestation</span>
+              <span class="nav-count mono" id="count-attestation">0/4</span>
+            </a>
+          </nav>
+        </section>
+
+        <section class="sidebar-card budget-ledger" aria-labelledby="ledger-heading">
+          <div class="sidebar-header">
+            <h2 id="ledger-heading" class="sidebar-kicker">Budget Ledger</h2>
+            <span id="ledger-cap-badge" class="cap-badge">Within Cap</span>
+          </div>
+
+          <dl class="ledger-rows">
+            <div class="ledger-row">
+              <dt>Personnel &amp; Stipends</dt>
+              <dd class="mono" id="ledger-personnel">$0</dd>
+            </div>
+            <div class="ledger-row">
+              <dt>Compute &amp; Cloud</dt>
+              <dd class="mono" id="ledger-compute">$0</dd>
+            </div>
+            <div class="ledger-row">
+              <dt>Laboratory Equipment</dt>
+              <dd class="mono" id="ledger-equipment">$0</dd>
+            </div>
+            <div class="ledger-row">
+              <dt>Fieldwork &amp; Travel</dt>
+              <dd class="mono" id="ledger-travel">$0</dd>
+            </div>
+            <div class="ledger-divider" role="presentation"></div>
+            <div class="ledger-row ledger-subtotal">
+              <dt>Direct Costs</dt>
+              <dd class="mono" id="ledger-direct">$0</dd>
+            </div>
+            <div class="ledger-row ledger-indirect">
+              <dt>Indirect Overhead (15% cap)</dt>
+              <dd class="mono" id="ledger-indirect">$0</dd>
+            </div>
+            <div class="ledger-divider" role="presentation"></div>
+            <div class="ledger-row ledger-total">
+              <dt>Total Requested</dt>
+              <dd class="mono" id="ledger-total">$0</dd>
+            </div>
+          </dl>
+
+          <div class="cap-meter-wrap">
+            <div class="cap-meter-track" aria-hidden="true">
+              <div id="cap-meter-fill" class="cap-meter-fill" style="width: 0%"></div>
+            </div>
+            <div class="cap-meter-caption">
+              <span id="cap-utilization" class="mono">0%</span>
+              <span class="mono" id="cap-remaining">$250,000 remaining</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="sidebar-note">
+          <p class="sidebar-note-title">Direct &amp; Indirect Cost Policy</p>
+          <p class="sidebar-note-body">
+            Total fellowship request, inclusive of the 15% institutional indirect cost allowance, may
+            not exceed <span class="mono">$250,000</span>. Direct costs up to
+            <span class="mono">$217,391</span> remain within the ceiling.
+          </p>
+        </section>
+      </aside>
+
+      <div class="form-column">
+        <section id="receipt-panel" class="sheet receipt-sheet" hidden aria-live="polite">
+          <div class="receipt-header">
+            <div>
+              <p class="sheet-eyebrow">Official Submission Receipt</p>
+              <h2 class="receipt-title">Fellowship Dossier Recorded</h2>
+            </div>
+            <div class="dossier-stamp">
+              <span class="dossier-stamp-label">Confirmation Dossier ID</span>
+              <span id="receipt-dossier-id" class="dossier-stamp-id mono">MSF-2026-0000-0000</span>
+            </div>
+          </div>
+
+          <p class="receipt-summary">
+            Your application to the 2026 Independent Research Fellowship has been logged with the
+            Meridian Science Foundation review secretariat. Retain the confirmation dossier ID for
+            institutional correspondence.
+          </p>
+
+          <dl class="receipt-grid">
+            <div>
+              <dt>Principal Investigator</dt>
+              <dd id="receipt-pi">—</dd>
+            </div>
+            <div>
+              <dt>ORCID iD</dt>
+              <dd id="receipt-orcid" class="mono">—</dd>
+            </div>
+            <div>
+              <dt>Host Institution</dt>
+              <dd id="receipt-institution">—</dd>
+            </div>
+            <div>
+              <dt>Submitted (UTC)</dt>
+              <dd id="receipt-timestamp" class="mono">—</dd>
+            </div>
+            <div class="receipt-span">
+              <dt>Project Title</dt>
+              <dd id="receipt-project-title">—</dd>
+            </div>
+            <div>
+              <dt>Total Requested</dt>
+              <dd id="receipt-total" class="mono">—</dd>
+            </div>
+            <div>
+              <dt>Signatory</dt>
+              <dd id="receipt-signatory">—</dd>
+            </div>
+          </dl>
+
+          <div class="receipt-actions">
+            <button type="button" id="reset-application-btn" class="btn-secondary">
+              Prepare New Application
+            </button>
+          </div>
+        </section>
+
+        <div id="application-forms">
+          <form
+            id="draft-form"
+            class="sheet"
+            toolname="fill_fellowship_application"
+            tooldescription="Populate and validate the Meridian Science Foundation 2026 Independent Research Fellowship draft application, including Principal Investigator details, Project Proposal, and Line-Item Budget."
+            toolautosubmit
+            novalidate
+          >
+            <input type="hidden" name="csrf_token" value="msf-2026-irf-8f4a9c2e" />
+
+            <div class="sheet-header">
+              <div>
+                <p class="sheet-eyebrow">Part A · Application Dossier</p>
+                <h2 class="sheet-title">Research Proposal &amp; Budget</h2>
+              </div>
+              <span class="sheet-badge mono">Form 01</span>
+            </div>
+
+            <fieldset id="section-pi" class="form-section">
+              <legend>Section I · Principal Investigator</legend>
+              <p class="section-lead">
+                Provide legal identification and institutional affiliation for the lead investigator.
+              </p>
+
+              <div class="field-grid field-grid-2">
+                <div class="field">
+                  <label for="pi-name">Full Legal Name</label>
+                  <input
+                    id="pi-name"
+                    name="piName"
+                    type="text"
+                    required
+                    autocomplete="name"
+                    title="Full legal name of the Principal Investigator"
+                    placeholder="Dr. Elena Vance"
+                    toolparamdescription="Full legal name of the Principal Investigator"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="pi-orcid">ORCID iD</label>
+                  <input
+                    id="pi-orcid"
+                    name="orcid"
+                    type="text"
+                    required
+                    class="mono"
+                    title="16-digit ORCID identifier (0000-0000-0000-000X)"
+                    placeholder="0000-0002-1825-0097"
+                    pattern="^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$"
+                    toolparamdescription="16-digit ORCID identifier formatted as 0000-0000-0000-000X"
+                  />
+                  <span class="field-hint">Format: 0000-0000-0000-000X</span>
+                </div>
+
+                <div class="field">
+                  <label for="pi-institution">Host Institution</label>
+                  <input
+                    id="pi-institution"
+                    name="institution"
+                    type="text"
+                    required
+                    autocomplete="organization"
+                    placeholder="ETH Zurich"
+                    toolparamdescription="Host research institution or university"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="pi-career-stage">Career Stage</label>
+                  <select
+                    id="pi-career-stage"
+                    name="careerStage"
+                    required
+                    toolparamdescription="Current academic or independent research career stage"
+                  >
+                    <option value="">Select career stage</option>
+                    <option value="postdoctoral">Postdoctoral Fellow</option>
+                    <option value="early_career">Early-Career Faculty (0–5 years)</option>
+                    <option value="mid_career">Associate / Mid-Career Investigator</option>
+                    <option value="independent">Independent Scholar</option>
+                  </select>
+                </div>
+
+                <div class="field field-span-2">
+                  <label for="pi-email">Institutional Email</label>
+                  <input
+                    id="pi-email"
+                    name="email"
+                    type="email"
+                    required
+                    autocomplete="email"
+                    placeholder="e.vance@ethz.ch"
+                    toolparamdescription="Institutional email address for award correspondence"
+                  />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset id="section-proposal" class="form-section">
+              <legend>Section II · Project Proposal</legend>
+              <p class="section-lead">
+                State the scope, primary scientific discipline, duration, and technical abstract.
+              </p>
+
+              <div class="field-grid field-grid-2">
+                <div class="field field-span-2">
+                  <label for="project-title">Project Title</label>
+                  <input
+                    id="project-title"
+                    name="projectTitle"
+                    type="text"
+                    required
+                    placeholder="Stochastic Mesoscale Parameterization in Polar Oceans"
+                    toolparamdescription="Concise title of the proposed research program"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="project-discipline">Primary Discipline</label>
+                  <select
+                    id="project-discipline"
+                    name="discipline"
+                    required
+                    toolparamdescription="Primary scientific review panel discipline"
+                  >
+                    <option value="">Select primary discipline</option>
+                    <option value="computational_biology">Computational Biology</option>
+                    <option value="climate_physics">Climate &amp; Atmospheric Physics</option>
+                    <option value="materials_science">Condensed Matter &amp; Materials</option>
+                    <option value="neuroscience">Systems Neuroscience</option>
+                    <option value="applied_mathematics">Applied Mathematics &amp; Inference</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="project-duration">Duration (Months)</label>
+                  <input
+                    id="project-duration"
+                    name="durationMonths"
+                    type="number"
+                    required
+                    min="12"
+                    max="36"
+                    step="1"
+                    value="24"
+                    class="mono"
+                    title="Fellowship duration between 12 and 36 months"
+                    toolparamdescription="Fellowship duration in months (between 12 and 36)"
+                  />
+                  <span class="field-hint">Eligible range: 12–36 months</span>
+                </div>
+
+                <div class="field field-span-2">
+                  <label for="project-abstract">Technical Abstract</label>
+                  <textarea
+                    id="project-abstract"
+                    name="abstract"
+                    rows="5"
+                    required
+                    placeholder="Summarize the central hypothesis, methodological framework, and verifiable deliverables."
+                    toolparamdescription="Technical abstract summarizing hypothesis, methodology, and expected outcomes (minimum 40 characters)"
+                  ></textarea>
+                </div>
+
+                <div class="field field-span-2">
+                  <label class="checkbox-field" for="open-data-commitment">
+                    <input
+                      id="open-data-commitment"
+                      name="openDataCommitment"
+                      type="checkbox"
+                      toolparamdescription="Commit to publishing primary datasets and analysis code under an OSI-approved open license within 6 months of publication"
+                    />
+                    <span>
+                      <strong>Open-Data &amp; Reproducibility Commitment</strong>
+                      <span class="checkbox-detail">
+                        I agree to deposit primary datasets, protocols, and analysis code in a
+                        public archival repository within 6 months of publication.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset id="section-budget" class="form-section">
+              <legend>Section III · Line-Item Budget (USD)</legend>
+              <p class="section-lead">
+                Enter direct costs in US Dollars. A 15% institutional indirect cost allowance is
+                calculated automatically against the <span class="mono">$250,000</span> ceiling.
+              </p>
+
+              <div class="field-grid field-grid-2">
+                <div class="field">
+                  <label for="budget-personnel">Personnel &amp; Stipends (USD)</label>
+                  <input
+                    id="budget-personnel"
+                    name="budgetPersonnel"
+                    type="number"
+                    required
+                    min="0"
+                    max="250000"
+                    step="500"
+                    placeholder="128000"
+                    title="Personnel salaries and stipends in USD"
+                    class="mono"
+                    toolparamdescription="Personnel salaries, postdoctoral stipends, and research assistantships in USD"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="budget-compute">Compute &amp; Cloud Infrastructure (USD)</label>
+                  <input
+                    id="budget-compute"
+                    name="budgetCompute"
+                    type="number"
+                    required
+                    min="0"
+                    max="250000"
+                    step="500"
+                    placeholder="42000"
+                    title="Compute and cloud infrastructure allocation in USD"
+                    class="mono"
+                    toolparamdescription="High-performance compute, cloud allocation, and archival storage in USD"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="budget-equipment">Laboratory Equipment (USD)</label>
+                  <input
+                    id="budget-equipment"
+                    name="budgetEquipment"
+                    type="number"
+                    required
+                    min="0"
+                    max="250000"
+                    step="500"
+                    placeholder="24000"
+                    title="Specialized laboratory equipment in USD"
+                    class="mono"
+                    toolparamdescription="Specialized laboratory instrumentation and hardware in USD"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="budget-travel">Fieldwork &amp; Dissemination Travel (USD)</label>
+                  <input
+                    id="budget-travel"
+                    name="budgetTravel"
+                    type="number"
+                    required
+                    min="0"
+                    max="250000"
+                    step="500"
+                    placeholder="12000"
+                    title="Fieldwork and conference travel in USD"
+                    class="mono"
+                    toolparamdescription="Conference dissemination, archival visits, and fieldwork travel in USD"
+                  />
+                </div>
+              </div>
+            </fieldset>
+
+            <div id="draft-feedback" class="feedback-banner" hidden role="status" aria-live="polite"></div>
+
+            <div class="sheet-actions">
+              <p class="action-hint" id="draft-saved-note">
+                Validate all fields and budget limits before completing Section IV.
+              </p>
+              <button type="submit" class="btn-primary">Validate &amp; Save Draft</button>
+            </div>
+          </form>
+
+          <form
+            id="attestation-form"
+            class="sheet attestation-sheet"
+            toolname="submit_fellowship_application"
+            tooldescription="Prepare the final institutional attestation for the Meridian Science Foundation 2026 Independent Research Fellowship. Requires the human applicant to review and click Submit Application."
+            novalidate
+          >
+            <input type="hidden" name="csrf_token" value="msf-2026-irf-attest-3b1d" />
+
+            <div class="sheet-header">
+              <div>
+                <p class="sheet-eyebrow">Part B · Institutional Sign-Off</p>
+                <h2 class="sheet-title">Final Attestation &amp; Submission</h2>
+              </div>
+              <span class="sheet-badge mono">Form 02</span>
+            </div>
+
+            <div class="manual-review-notice" role="status" aria-live="polite">
+              <strong>Review Required Before Submission:</strong> Attestation fields have been
+              prepared. Verify your signature and institutional officer details below, then select
+              <em>Submit Application</em> to record your dossier.
+            </div>
+
+            <fieldset id="section-attestation" class="form-section">
+              <legend>Section IV · Investigator Declaration</legend>
+              <p class="section-lead">
+                Final submission requires explicit confirmation by the Principal Investigator.
+              </p>
+
+              <div class="field-grid field-grid-2">
+                <div class="field">
+                  <label for="signatory-name">Typed Legal Signature</label>
+                  <input
+                    id="signatory-name"
+                    name="signatoryName"
+                    type="text"
+                    required
+                    placeholder="Elena Vance"
+                    toolparamdescription="Typed legal signature of the Principal Investigator"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="officer-email">Sponsored Programs Office Email</label>
+                  <input
+                    id="officer-email"
+                    name="institutionOfficerEmail"
+                    type="email"
+                    required
+                    placeholder="grants-office@ethz.ch"
+                    toolparamdescription="Sponsored Programs Office contact email for institutional sign-off"
+                  />
+                </div>
+
+                <div class="field field-span-2">
+                  <label for="conflict-disclosure">Conflict of Interest Declaration</label>
+                  <select
+                    id="conflict-disclosure"
+                    name="conflictOfInterest"
+                    required
+                    toolparamdescription="Conflict of interest disclosure status"
+                  >
+                    <option value="">Select disclosure status</option>
+                    <option value="none">No financial or institutional conflicts to disclose</option>
+                    <option value="disclosed">
+                      Potential conflict disclosed in institutional register
+                    </option>
+                  </select>
+                </div>
+
+                <div class="field field-span-2">
+                  <label class="checkbox-field" for="certify-accuracy">
+                    <input
+                      id="certify-accuracy"
+                      name="certifyAccuracy"
+                      type="checkbox"
+                      required
+                      toolparamdescription="Certify that all scientific claims, budget figures, and institutional affiliations are accurate"
+                    />
+                    <span>
+                      <strong>Declaration of Scientific &amp; Financial Accuracy</strong>
+                      <span class="checkbox-detail">
+                        I certify that the proposal, ORCID record, and line-item budget are accurate
+                        and authorized for submission to the Meridian Science Foundation.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </fieldset>
+
+            <div
+              id="attestation-feedback"
+              class="feedback-banner"
+              hidden
+              role="status"
+              aria-live="polite"
+            ></div>
+
+            <div class="sheet-actions">
+              <p class="action-hint">
+                Submission issues an official <span class="mono">MSF-2026</span> dossier receipt.
+              </p>
+              <button type="submit" id="submit-application-btn" class="btn-primary">
+                Submit Application
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <section
+      id="schema-drawer"
+      class="schema-drawer"
+      hidden
+      aria-label="Declarative WebMCP generated JSON schemas"
+    >
+      <div class="schema-drawer-inner">
+        <div class="schema-drawer-header">
+          <div>
+            <p class="schema-drawer-eyebrow">Declarative HTML Forms · Synthesized Tool Schemas</p>
+            <h2 class="schema-drawer-title">Registered <code>document.modelContext</code> Tools</h2>
+          </div>
+          <button type="button" id="close-schema-drawer" class="btn-ghost">Close</button>
+        </div>
+        <div id="schema-drawer-content" class="schema-grid"></div>
+      </div>
+    </section>
+
+    <footer class="webmcp-footer" aria-label="Declarative WebMCP status">
+      <div class="webmcp-footer-inner">
+        <div class="footer-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="webmcp-status-text">Declarative WebMCP · Initializing…</span>
+        </div>
+        <button
+          type="button"
+          id="toggle-schema-drawer"
+          class="footer-drawer-toggle"
+          aria-expanded="false"
+          aria-controls="schema-drawer"
+        >
+          Inspect JSON Schemas
+        </button>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
