@@ -5,6 +5,8 @@ import {
   createPageBridgeClient,
   experimental_createConfirmQueue,
   experimental_createJourneyRegistry,
+  experimental_createSyncStateController,
+  experimental_wrapGuardedHandler,
   installPolyfill,
   isNativeModelContext,
   setJourneyRegistry,
@@ -173,18 +175,9 @@ export function experimental_useWebMCPSync<TState>(options: {
   update: (fn: (prev: TState) => TState) => void;
   dispose: () => void;
 } {
-  let current = options.initial;
-  const store = writable<TState>(current);
-  let queue: Promise<void> = Promise.resolve();
-
-  const set = (next: TState) => {
-    current = next;
-    store.set(next);
-  };
-
-  const update = (fn: (prev: TState) => TState) => {
-    set(fn(current));
-  };
+  const controller = experimental_createSyncStateController(options.initial);
+  const store = writable<TState>(controller.getState());
+  const unsub = controller.subscribe((next) => store.set(next));
 
   const handles = Object.entries(options.tools).map(([name, def]) =>
     useWebMCPTool({
@@ -194,30 +187,20 @@ export function experimental_useWebMCPSync<TState>(options: {
       inputSchema: def.inputSchema,
       outputSchema: def.outputSchema,
       annotations: def.annotations,
-      handler: (args, cbOptions) => {
-        const run = queue.then(async () => {
-          const next = await def.reducer(current, args, cbOptions);
-          set(next);
-          return next;
-        });
-        queue = run.then(
-          () => undefined,
-          () => undefined,
-        );
-        return run;
-      },
+      handler: (args, cbOptions) => controller.enqueueMutation(def.reducer, args, cbOptions),
     }),
   );
 
   const dispose = () => {
+    unsub();
     for (const h of handles) h.dispose();
   };
   tryOnDestroy(dispose);
 
   return {
     state: { subscribe: store.subscribe },
-    set,
-    update,
+    set: controller.setState,
+    update: controller.updateState,
     dispose,
   };
 }
@@ -321,28 +304,14 @@ export interface SvelteGuardedToolOptions extends SvelteToolOptions {
 export function experimental_useWebMCPGuardedTool(
   options: SvelteGuardedToolOptions,
 ): { dispose: () => void } {
-  const requiresConfirm = options.requiresConfirm ?? true;
   const queue = options.confirmQueue ?? tryGetContext<ConfirmQueue>(WEBMCP_CONFIRM_KEY);
-
   return useWebMCPTool({
     ...options,
-    handler: async (args, cbOptions) => {
-      if (requiresConfirm && !queue) {
-        return {
-          content: [{ type: "text", text: "Confirmation provider unavailable" }],
-          isError: true,
-        };
-      }
-      if (requiresConfirm && queue) {
-        const approved = await queue.request(options.name, args, cbOptions?.signal);
-        if (!approved) {
-          return {
-            content: [{ type: "text", text: "User declined" }],
-            isError: true,
-          };
-        }
-      }
-      return await options.handler(args, cbOptions);
-    },
+    handler: experimental_wrapGuardedHandler({
+      name: options.name,
+      requiresConfirm: options.requiresConfirm,
+      queue,
+      handler: options.handler,
+    }),
   });
 }

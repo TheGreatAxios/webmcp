@@ -1,6 +1,5 @@
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -8,87 +7,58 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type {
-  CallToolResult,
-  JsonSchema,
-  ToolAnnotations,
-  ToolExecuteCallbackOptions,
+import {
+  experimental_createConfirmQueue,
+  experimental_wrapGuardedHandler,
+  type CallToolResult,
+  type ConfirmPrompt,
+  type ConfirmQueue,
+  type JsonSchema,
+  type ToolAnnotations,
+  type ToolExecuteCallbackOptions,
 } from "@thegreataxios/webmcp-core";
 import { WebMCPTool } from "../provider";
 
-export interface PendingConfirmation {
-  readonly tool: string;
-  readonly args: Record<string, unknown>;
-  readonly approve: () => void;
-  readonly reject: (reason?: string) => void;
-}
+export type PendingConfirmation = ConfirmPrompt;
 
 interface ConfirmContextValue {
   readonly pending: PendingConfirmation | null;
-  readonly request: (tool: string, args: Record<string, unknown>) => Promise<boolean>;
+  readonly queue: ConfirmQueue;
+  readonly request: (
+    tool: string,
+    args: Record<string, unknown>,
+    signal?: AbortSignal,
+  ) => Promise<boolean>;
 }
 
 const ConfirmContext = createContext<ConfirmContextValue | null>(null);
 
 export function experimental_WebMCPConfirmProvider({ children }: { children: ReactNode }) {
+  const [queue, setQueue] = useState<ConfirmQueue>(() => experimental_createConfirmQueue());
   const [pending, setPending] = useState<PendingConfirmation | null>(null);
-  const queueRef = useRef<
-    Array<{
-      tool: string;
-      args: Record<string, unknown>;
-      resolve: (approved: boolean) => void;
-    }>
-  >([]);
-  const mountedRef = useRef(true);
-
-  const showNext = useCallback(() => {
-    const next = queueRef.current[0];
-    if (!next || !mountedRef.current) {
-      setPending(null);
-      return;
-    }
-    const settle = (approved: boolean) => {
-      if (queueRef.current[0] !== next) return;
-      queueRef.current.shift();
-      next.resolve(approved);
-      if (mountedRef.current) {
-        setPending(null);
-        queueMicrotask(() => showNext());
-      }
-    };
-    setPending({
-      tool: next.tool,
-      args: next.args,
-      approve: () => settle(true),
-      reject: () => settle(false),
-    });
-  }, []);
-
-  const request = useCallback(
-    (tool: string, args: Record<string, unknown>) => {
-      return new Promise<boolean>((resolve) => {
-        if (!mountedRef.current) {
-          resolve(false);
-          return;
-        }
-        queueRef.current.push({ tool, args, resolve });
-        if (queueRef.current.length === 1) showNext();
-      });
-    },
-    [showNext],
-  );
+  const disposedRef = useRef(false);
 
   useEffect(() => {
-    mountedRef.current = true;
+    if (disposedRef.current) {
+      disposedRef.current = false;
+      setQueue(experimental_createConfirmQueue());
+      return;
+    }
+    const unsubscribe = queue.subscribe(setPending);
     return () => {
-      mountedRef.current = false;
-      for (const queued of queueRef.current.splice(0)) queued.resolve(false);
+      unsubscribe();
+      queue.dispose();
+      disposedRef.current = true;
     };
-  }, []);
+  }, [queue]);
 
   const contextValue = useMemo<ConfirmContextValue>(
-    () => ({ pending, request }),
-    [pending, request],
+    () => ({
+      pending,
+      queue,
+      request: (tool, args, signal) => queue.request(tool, args, signal),
+    }),
+    [pending, queue],
   );
 
   return <ConfirmContext.Provider value={contextValue}>{children}</ConfirmContext.Provider>;
@@ -129,7 +99,13 @@ export function experimental_WebMCPGuardedTool({
   requiresConfirm = true,
   handler,
 }: GuardedToolProps) {
-  const { requestConfirmation } = experimental_useWebMCPConfirm();
+  const ctx = useContext(ConfirmContext);
+  const guardedHandler = experimental_wrapGuardedHandler({
+    name,
+    requiresConfirm,
+    queue: ctx?.queue,
+    handler,
+  });
 
   return (
     <WebMCPTool
@@ -140,27 +116,7 @@ export function experimental_WebMCPGuardedTool({
       outputSchema={outputSchema}
       annotations={annotations}
       exposedTo={exposedTo}
-      handler={async (args, options) => {
-        if (requiresConfirm && !requestConfirmation) {
-          return {
-            content: [{ type: "text", text: "Confirmation provider unavailable" }],
-            isError: true,
-          };
-        }
-        if (requiresConfirm) {
-          const approved = await requestConfirmation!(name, args);
-          if (options?.signal?.aborted) {
-            throw options.signal.reason ?? new DOMException("Aborted", "AbortError");
-          }
-          if (!approved) {
-            return {
-              content: [{ type: "text", text: "User declined" }],
-              isError: true,
-            };
-          }
-        }
-        return await handler(args, options);
-      }}
+      handler={guardedHandler}
     />
   );
 }

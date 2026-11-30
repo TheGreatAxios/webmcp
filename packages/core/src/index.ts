@@ -45,9 +45,14 @@ export { createPageBridgeClient, type PageBridgeClientOptions, type PageBridgeSt
 export { experimental_createJourneyRegistry } from "./experimental/journey";
 export {
   experimental_createConfirmQueue,
+  experimental_wrapGuardedHandler,
   type ConfirmPrompt,
   type ConfirmQueue,
 } from "./experimental/confirm";
+export {
+  experimental_createSyncStateController,
+  type SyncStateController,
+} from "./experimental/sync";
 export {
   experimental_createContinuationManager,
   type ContinuationHandle,
