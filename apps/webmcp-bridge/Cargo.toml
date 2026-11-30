@@ -1,5 +1,5 @@
 [package]
-name = "webmcp-bridge"
+name = "webmcp-bridge-cli"
 description = "Static localhost WebSocket <-> MCP (stdio + Streamable HTTP) CLI bridge for W3C WebMCP browser tools (L3)"
 readme = "README.md"
 version.workspace = true
@@ -22,6 +22,6 @@ clap.workspace = true
 tokio.workspace = true
 webmcp-auth.workspace = true
 webmcp-mcp.workspace = true
-webmcp-policy.workspace = true
+webmcp-guard.workspace = true
 webmcp-protocol.workspace = true
 webmcp-ws.workspace = true

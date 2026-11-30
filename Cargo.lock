@@ -1084,21 +1084,30 @@ version = "0.2.0"
 dependencies = [
  "rand",
  "subtle",
- "webmcp-policy",
+ "webmcp-guard",
 ]
 
 [[package]]
-name = "webmcp-bridge"
+name = "webmcp-bridge-cli"
 version = "0.2.0"
 dependencies = [
  "axum",
  "clap",
  "tokio",
  "webmcp-auth",
+ "webmcp-guard",
  "webmcp-mcp",
- "webmcp-policy",
  "webmcp-protocol",
  "webmcp-ws",
+]
+
+[[package]]
+name = "webmcp-guard"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "thiserror",
+ "webmcp-protocol",
 ]
 
 [[package]]
@@ -1109,16 +1118,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
- "webmcp-policy",
- "webmcp-protocol",
-]
-
-[[package]]
-name = "webmcp-policy"
-version = "0.2.0"
-dependencies = [
- "serde",
- "thiserror",
+ "webmcp-guard",
  "webmcp-protocol",
 ]
 
@@ -1142,7 +1142,7 @@ dependencies = [
  "tokio",
  "tokio-tungstenite 0.26.2",
  "uuid",
- "webmcp-policy",
+ "webmcp-guard",
  "webmcp-protocol",
 ]
 

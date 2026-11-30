@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use clap::Parser;
 use webmcp_auth::{generate_bridge_token, resolve_bridge_config_from_env};
+use webmcp_guard::BridgeConfig;
 use webmcp_mcp::{McpServerInfo, build_mcp_http_router, run_stdio_server};
-use webmcp_policy::BridgeConfig;
 use webmcp_protocol::BridgeHub;
 use webmcp_ws::{PageSessionHub, serve_ws};
 

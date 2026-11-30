@@ -4,7 +4,7 @@
 
 ## Security & Reliability Controls
 
-- Localhost-only binding validated via `webmcp-policy`.
+- Localhost-only binding validated via `webmcp-guard`.
 - Strict `Origin` header allowlist enforcement (`403 Forbidden` on mismatch).
 - 5-second authentication handshake timeout with constant-time token verification (`4401` close on failure).
 - 1 MiB max WebSocket frame size, max 256 synced tools, max 64 concurrent in-flight tool calls.

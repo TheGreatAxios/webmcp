@@ -15,4 +15,4 @@ workspace = true
 [dependencies]
 rand.workspace = true
 subtle.workspace = true
-webmcp-policy.workspace = true
+webmcp-guard.workspace = true

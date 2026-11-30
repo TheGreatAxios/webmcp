@@ -7,7 +7,7 @@ use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::IntoResponse;
 use axum::routing::post;
-use webmcp_policy::is_origin_allowed;
+use webmcp_guard::is_origin_allowed;
 use webmcp_protocol::BridgeHub;
 
 use crate::jsonrpc::{McpServerInfo, handle_jsonrpc_request};
