@@ -33,8 +33,8 @@ export async function createMcpBridge(options: McpBridgeOptions = {}) {
       session.setSocket(ws);
       ws.send(JSON.stringify({ type: "auth_required" } satisfies BridgeServerMessage));
     },
-    onClose: () => session.clearSocket(),
-    onMessage: (raw) => session.handleMessage(raw, token),
+    onClose: (ws) => session.clearSocket(ws),
+    onMessage: (raw, ws) => session.handleMessage(raw, token, ws),
   });
 
   mcp.setRequestHandler(ListToolsRequestSchema, async () => ({

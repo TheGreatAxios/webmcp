@@ -24,6 +24,17 @@ describe("validateToolDescriptor", () => {
       }),
     ).toThrow();
   });
+
+  test("rejects schema whose toJSON returns undefined", () => {
+    expect(() =>
+      validateToolDescriptor({
+        name: "x",
+        description: "d",
+        inputSchema: { toJSON: () => undefined } as never,
+        execute: async () => ({}),
+      }),
+    ).toThrow(TypeError);
+  });
 });
 
 describe("parseToolArgsJson", () => {

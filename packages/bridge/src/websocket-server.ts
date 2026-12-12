@@ -4,8 +4,8 @@ import { DEFAULT_HOST, DEFAULT_PORT, generateBridgeToken, isOriginAllowed } from
 
 export interface BridgeServerOptions extends BridgeSecurityOptions {
   onConnection?: (ws: ServerWebSocket<{ authenticated: boolean }>) => void;
-  onClose?: () => void;
-  onMessage?: (raw: string) => void;
+  onClose?: (ws: ServerWebSocket<{ authenticated: boolean }>) => void;
+  onMessage?: (raw: string, ws: ServerWebSocket<{ authenticated: boolean }>) => void;
 }
 
 export async function createBridgeWebSocketServer(options: BridgeServerOptions = {}) {
@@ -40,12 +40,12 @@ export async function createBridgeWebSocketServer(options: BridgeServerOptions =
       open(ws) {
         options.onConnection?.(ws);
       },
-      message(_ws, message) {
+      message(ws, message) {
         const text = typeof message === "string" ? message : new TextDecoder().decode(message);
-        options.onMessage?.(text);
+        options.onMessage?.(text, ws);
       },
-      close() {
-        options.onClose?.();
+      close(ws) {
+        options.onClose?.(ws);
       },
     },
   });

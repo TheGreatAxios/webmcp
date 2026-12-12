@@ -28,6 +28,8 @@ const POLYFILL_MARKER = "__isWebMCPPolyfill" as const;
 let polyfillCount = 0;
 let installedRegistry: ToolRegistry | null = null;
 let journeyRegistry: JourneyRegistry | null = null;
+let activeScheduleToolChange: (() => void) | null = null;
+let offJourneyChange: (() => void) | null = null;
 let usedW3cPolyfill = false;
 let w3cPolyfillInstalled = false;
 let origW3cRegisterTool:
@@ -55,7 +57,12 @@ function trackStabilityPromise(promise: Promise<unknown>): void {
 }
 
 export function setJourneyRegistry(registry: JourneyRegistry | null): void {
+  offJourneyChange?.();
+  offJourneyChange = null;
   journeyRegistry = registry;
+  if (journeyRegistry && activeScheduleToolChange) {
+    offJourneyChange = journeyRegistry.addChangeListener(activeScheduleToolChange);
+  }
 }
 
 export function getJourneyRegistry(): JourneyRegistry | null {
@@ -117,9 +124,9 @@ function createFallbackModelContext(registry: ToolRegistry): EventTarget & WebMC
   };
 
   registry.addChangeListener(scheduleToolChange);
-  if (journeyRegistry) {
-    journeyRegistry.addChangeListener(scheduleToolChange);
-  }
+  activeScheduleToolChange = scheduleToolChange;
+  offJourneyChange?.();
+  offJourneyChange = journeyRegistry ? journeyRegistry.addChangeListener(scheduleToolChange) : null;
 
   const modelContext = Object.assign(target, {
     async registerTool(tool: ToolDescriptor, options?: RegisterToolOptions): Promise<void> {
@@ -355,6 +362,9 @@ export function cleanupPolyfill(): void {
   polyfillCount = Math.max(0, polyfillCount - 1);
   if (polyfillCount > 0) return;
 
+  offJourneyChange?.();
+  offJourneyChange = null;
+  activeScheduleToolChange = null;
   installedRegistry = null;
   if (!usedW3cPolyfill) {
     Reflect.deleteProperty(document, "modelContext");

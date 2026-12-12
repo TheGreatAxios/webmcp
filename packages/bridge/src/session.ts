@@ -17,10 +17,18 @@ export class PageSession {
   }
 
   setSocket(ws: ServerWebSocket<WsData>) {
+    if (this.#ws && this.#ws !== ws) {
+      this.#setTools([]);
+      for (const [, pending] of this.#pending) {
+        pending.reject(new Error("Page replaced by new connection"));
+      }
+      this.#pending.clear();
+    }
     this.#ws = ws;
   }
 
-  clearSocket() {
+  clearSocket(ws?: ServerWebSocket<WsData>) {
+    if (ws && this.#ws !== ws) return;
     this.#ws = null;
     this.#setTools([]);
     for (const [, pending] of this.#pending) {
@@ -37,11 +45,29 @@ export class PageSession {
     return this.#tools;
   }
 
-  handleMessage(raw: string, token: string): void {
+  handleMessage(raw: string, token: string, sender?: ServerWebSocket<WsData>): void {
     const ws = this.#ws;
     if (!ws) return;
+    if (sender && sender !== ws) return;
 
-    const msg = JSON.parse(raw) as BridgeClientMessage;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      ws.send(JSON.stringify({ type: "error", message: "Invalid JSON" } satisfies BridgeServerMessage));
+      return;
+    }
+
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      typeof (parsed as { type?: unknown }).type !== "string"
+    ) {
+      ws.send(JSON.stringify({ type: "error", message: "Invalid message" } satisfies BridgeServerMessage));
+      return;
+    }
+
+    const msg = parsed as BridgeClientMessage;
 
     if (msg.type === "auth") {
       if (msg.token !== token) {
@@ -61,6 +87,21 @@ export class PageSession {
     }
 
     if (msg.type === "sync_tools") {
+      if (
+        !Array.isArray(msg.tools) ||
+        !msg.tools.every(
+          (tool) =>
+            typeof tool === "object" &&
+            tool !== null &&
+            typeof tool.name === "string" &&
+            typeof tool.description === "string",
+        )
+      ) {
+        ws.send(
+          JSON.stringify({ type: "error", message: "Invalid tools payload" } satisfies BridgeServerMessage),
+        );
+        return;
+      }
       this.#setTools(msg.tools);
       return;
     }
@@ -82,18 +123,23 @@ export class PageSession {
     }
   }
 
-  executeTool(name: string, args: Record<string, unknown>): Promise<unknown> {
+  async executeTool(name: string, args: Record<string, unknown>): Promise<unknown> {
     const ws = this.#ws;
-    if (!ws || !ws.data.authenticated) {
+    if (!ws || ws.readyState !== WebSocket.OPEN || !ws.data.authenticated) {
       throw new Error("No page connected");
     }
 
     const id = crypto.randomUUID();
     const msg: BridgeServerMessage = { type: "execute_tool", id, name, args };
-    ws.send(JSON.stringify(msg));
 
     return new Promise((resolve, reject) => {
       this.#pending.set(id, { resolve, reject });
+      try {
+        ws.send(JSON.stringify(msg));
+      } catch (err) {
+        this.#pending.delete(id);
+        reject(err instanceof Error ? err : new Error(String(err)));
+      }
     });
   }
 

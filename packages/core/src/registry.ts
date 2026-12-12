@@ -32,7 +32,9 @@ const SNAPSHOT_IDS = new WeakMap<ToolSnapshot, symbol>();
 
 function cloneJson<T>(value: T | undefined): T | null {
   if (value === undefined) return null;
-  return JSON.parse(JSON.stringify(value)) as T;
+  const serialized = JSON.stringify(value);
+  if (serialized === undefined) return null;
+  return JSON.parse(serialized) as T;
 }
 
 function normalizeAnnotations(annotations: ToolAnnotations | undefined): ToolAnnotations | null {

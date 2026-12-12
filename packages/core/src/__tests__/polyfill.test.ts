@@ -153,4 +153,22 @@ describe("journey filtering", () => {
     expect(exposed).toContain("add_to_cart");
     expect(exposed).not.toContain("checkout");
   });
+
+  test("emits toolchange when journey changes after setJourneyRegistry", async () => {
+    installPolyfill();
+    let changes = 0;
+    document.modelContext!.addEventListener("toolchange", () => {
+      changes += 1;
+    });
+
+    const journeys = experimental_createJourneyRegistry();
+    setJourneyRegistry(journeys);
+    journeys.register({ name: "buy", tools: ["add_to_cart"] });
+    await Promise.resolve();
+    const afterRegister = changes;
+
+    journeys.setJourneyActive("buy", true);
+    await Promise.resolve();
+    expect(changes).toBeGreaterThan(afterRegister);
+  });
 });

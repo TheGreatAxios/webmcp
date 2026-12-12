@@ -19,9 +19,13 @@ export function assertToolDescription(description: string): void {
 }
 
 export function assertSerializableJson(value: unknown, label: string): void {
+  let serialized: string | undefined;
   try {
-    JSON.stringify(value);
+    serialized = JSON.stringify(value);
   } catch {
+    throw new TypeError(`${label} must be JSON-serializable`);
+  }
+  if (serialized === undefined) {
     throw new TypeError(`${label} must be JSON-serializable`);
   }
 }
