@@ -43,6 +43,7 @@ bun run dev
 | [`confirm`](./confirm) | 43113 | confirm | Guarded tools + confirm dialog |
 | [`bridge`](./bridge) | 43114 | bridge | Bridge provider + Cursor MCP setup |
 | [`vanilla`](./vanilla) | 43115 | — | No-React: custom elements, direct registry, core page client |
+| [`page-reader`](./page-reader) | 43120 | — | Drop-in `<webmcp-page-reader>` Web Component: live DOM → Markdown tools |
 
 ## Local tool exercise (no bridge)
 

@@ -69,6 +69,18 @@
         "vite": "^6.3.5",
       },
     },
+    "examples/page-reader": {
+      "name": "@thegreataxios/webmcp-example-page-reader",
+      "version": "0.1.0",
+      "dependencies": {
+        "@thegreataxios/webmcp-core": "workspace:*",
+        "@thegreataxios/webmcp-elements": "workspace:*",
+      },
+      "devDependencies": {
+        "typescript": "^5.9.3",
+        "vite": "^6.3.5",
+      },
+    },
     "examples/shell": {
       "name": "@thegreataxios/webmcp-example-shell",
       "version": "0.1.0",
@@ -445,6 +457,8 @@
     "@thegreataxios/webmcp-example-confirm": ["@thegreataxios/webmcp-example-confirm@workspace:examples/confirm"],
 
     "@thegreataxios/webmcp-example-journeys": ["@thegreataxios/webmcp-example-journeys@workspace:examples/journeys"],
+
+    "@thegreataxios/webmcp-example-page-reader": ["@thegreataxios/webmcp-example-page-reader@workspace:examples/page-reader"],
 
     "@thegreataxios/webmcp-example-shell": ["@thegreataxios/webmcp-example-shell@workspace:examples/shell"],
 
