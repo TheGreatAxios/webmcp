@@ -1,0 +1,23 @@
+{
+  "name": "@thegreataxios/webmcp-example-synth-rack",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 43122 --strictPort",
+    "build": "svelte-check --tsconfig ./tsconfig.json && vite build",
+    "preview": "vite preview --port 43122 --strictPort",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@thegreataxios/webmcp-core": "workspace:*",
+    "@thegreataxios/webmcp-svelte": "workspace:*"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "svelte": "^5.25.0",
+    "svelte-check": "^4.1.6",
+    "typescript": "^5.9.3",
+    "vite": "^6.3.5"
+  }
+}
