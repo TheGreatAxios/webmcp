@@ -51,6 +51,17 @@
         "vite": "^6.3.5",
       },
     },
+    "examples/grant-application": {
+      "name": "@thegreataxios/webmcp-example-grant-application",
+      "version": "0.1.0",
+      "dependencies": {
+        "@thegreataxios/webmcp-core": "workspace:*",
+      },
+      "devDependencies": {
+        "typescript": "^5.9.3",
+        "vite": "^6.3.5",
+      },
+    },
     "examples/journeys": {
       "name": "@thegreataxios/webmcp-example-journeys",
       "version": "0.1.0",
@@ -443,6 +454,8 @@
     "@thegreataxios/webmcp-example-bridge": ["@thegreataxios/webmcp-example-bridge@workspace:examples/bridge"],
 
     "@thegreataxios/webmcp-example-confirm": ["@thegreataxios/webmcp-example-confirm@workspace:examples/confirm"],
+
+    "@thegreataxios/webmcp-example-grant-application": ["@thegreataxios/webmcp-example-grant-application@workspace:examples/grant-application"],
 
     "@thegreataxios/webmcp-example-journeys": ["@thegreataxios/webmcp-example-journeys@workspace:examples/journeys"],
 

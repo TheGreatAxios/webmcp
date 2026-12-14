@@ -130,4 +130,33 @@ describe("experimental declarative HTML forms", () => {
 
     controller.disconnect();
   });
+
+  test("manual submit mode delivers SubmitEvent.respondWith() even when form submit listener is pre-registered", async () => {
+    happyWin.document.body.innerHTML = `
+      <form toolname="approve_grant" tooldescription="Approve grant manually">
+        <input type="text" name="signatory" />
+        <button type="submit">Approve</button>
+      </form>
+    `;
+    const form = happyWin.document.querySelector("form") as unknown as HTMLFormElement;
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const dEv = ev as unknown as DeclarativeSubmitEvent;
+      dEv.respondWith({ dossierId: "MSF-2026-0001", agentInvoked: dEv.agentInvoked });
+    });
+
+    const controller = experimental_enableDeclarativeForms({
+      root: happyWin.document as unknown as ParentNode,
+      doc: document,
+    });
+
+    const [tool] = await document.modelContext!.getTools();
+    const pending = document.modelContext!.executeTool(tool, { signatory: "Dr. Vance" });
+
+    form.dispatchEvent(new happyWin.Event("submit", { bubbles: true, cancelable: true }) as unknown as Event);
+    const raw = await pending;
+    expect(JSON.parse(raw)).toEqual({ dossierId: "MSF-2026-0001", agentInvoked: true });
+
+    controller.disconnect();
+  });
 });

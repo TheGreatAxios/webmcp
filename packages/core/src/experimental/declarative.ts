@@ -277,9 +277,10 @@ export function experimental_enableDeclarativeForms(
             }
             submitBtn?.focus?.();
             return await new Promise<unknown>((resolve, reject) => {
+              const captureTarget: EventTarget = form.ownerDocument ?? form;
               const cleanup = () => {
                 clearTimeout(timer);
-                form.removeEventListener("submit", onManualSubmit, { capture: true });
+                captureTarget.removeEventListener("submit", onManualSubmit, { capture: true });
                 execOptions?.signal?.removeEventListener("abort", onAbort);
               };
               const onAbort = () => {
@@ -287,18 +288,21 @@ export function experimental_enableDeclarativeForms(
                 reject(execOptions?.signal?.reason ?? new DOMException("Aborted", "AbortError"));
               };
               const onManualSubmit = (ev: Event) => {
+                if (ev.target !== form) return;
                 if (!("respondWith" in ev)) {
                   Object.defineProperty(ev, "agentInvoked", { value: true, enumerable: true });
                   Object.defineProperty(ev, "respondWith", { value: captureResponse });
                 }
                 cleanup();
-                queueMicrotask(() => {
+                // Defer to a macrotask so all submit listeners finish in real browsers
+                // (where microtasks drain between C++-dispatched event listeners).
+                setTimeout(() => {
                   if (responded && responsePromise) {
                     responsePromise.then(resolve, reject);
                   } else {
                     resolve({ submitted: true, form: name, values: args });
                   }
-                });
+                }, 0);
               };
               const timer = setTimeout(() => {
                 cleanup();
@@ -306,7 +310,7 @@ export function experimental_enableDeclarativeForms(
               }, manualTimeout);
 
               execOptions?.signal?.addEventListener("abort", onAbort, { once: true });
-              form.addEventListener("submit", onManualSubmit, { capture: true, once: true });
+              captureTarget.addEventListener("submit", onManualSubmit, { capture: true });
             });
           } finally {
             form.classList.remove(FORM_ACTIVE_CLASS);
